@@ -5,17 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuizKids — Stats</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #1e1b4b;
-      --primary: #4f46e5;
-      --accent: #fb923c;
-      --text: #f8fafc;
-      --text-muted: #a5b4fc;
-      --card: rgba(255,255,255,0.06);
+      --bg:     #1e1b4b;
+      --card:   rgba(255,255,255,0.06);
       --border: rgba(255,255,255,0.1);
+      --text:   #f8fafc;
+      --muted:  #a5b4fc;
       --radius: 14px;
+
+      /* Kids colors */
+      --k1: #4f46e5;   /* quiz */
+      --k2: #059669;   /* défi géo */
+      --k3: #d97706;   /* défi misc */
+
+      /* Crimes colors */
+      --c1: #b91c1c;   /* enquêteur */
+      --c2: #c2410c;   /* solo */
+      --c3: #1d4ed8;   /* multi */
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -26,218 +34,302 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 40px 20px;
+      padding: 40px 16px 56px;
       gap: 28px;
     }
 
-    .header {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .header h1 { font-size: 1.6rem; font-weight: 900; }
-    .header p  { color: var(--text-muted); font-size: 0.95rem; font-weight: 600; }
+    .page-title { text-align: center; }
+    .page-title h1 { font-size: 1.5rem; font-weight: 900; }
+    .page-title p  { color: var(--muted); font-size: 0.88rem; font-weight: 600; margin-top: 4px; }
 
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 14px;
+    /* ── App section ── */
+    .app-section {
       width: 100%;
       max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
+    .app-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+    .app-header span { color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+
+    /* ── Cards ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 440px) { .cards { grid-template-columns: repeat(4, 1fr); } }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px 16px;
+      padding: 16px 10px;
       text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
-    .card-icon  { font-size: 1.8rem; }
-    .card-value { font-size: 2rem; font-weight: 900; color: var(--text); }
-    .card-label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .card-icon  { font-size: 1.4rem; }
+    .card-value { font-size: 1.7rem; font-weight: 900; }
+    .card-label { font-size: 0.68rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
 
-    .chart-section {
-      width: 100%;
-      max-width: 560px;
+    /* ── Chart block ── */
+    .chart-block {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-    }
-    .chart-section h2 {
-      font-size: 0.85rem;
-      font-weight: 800;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .bar-row {
-      display: flex;
-      align-items: center;
       gap: 10px;
-      font-size: 0.85rem;
     }
-    .bar-date  { width: 72px; color: var(--text-muted); font-weight: 600; flex-shrink: 0; font-size: 0.78rem; }
-    .bar-track { flex: 1; height: 8px; background: rgba(255,255,255,0.07); border-radius: 99px; overflow: hidden; }
-    .bar-fill  { height: 100%; border-radius: 99px; background: var(--primary); transition: width 0.5s ease; }
-    .bar-count { width: 28px; text-align: right; font-weight: 800; font-size: 0.82rem; }
+    .chart-title {
+      font-size: 0.75rem; font-weight: 800;
+      color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; }
+    .legend-item {
+      display: flex; align-items: center; gap: 4px;
+      font-size: 0.7rem; font-weight: 700; color: var(--muted);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 
-    .btn-dashboard {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--primary);
-      color: #fff;
-      text-decoration: none;
-      font-family: 'Nunito', sans-serif;
-      font-weight: 800;
-      font-size: 0.95rem;
-      padding: 14px 28px;
-      border-radius: var(--radius);
-      transition: filter 0.15s;
+    .bar-row { display: flex; align-items: center; gap: 7px; }
+    .bar-date { width: 34px; color: var(--muted); font-weight: 600; flex-shrink: 0; font-size: 0.68rem; }
+    .stacked-track { flex: 1; height: 9px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; display: flex; }
+    .seg { height: 100%; transition: width 0.4s ease; }
+    .bar-count { width: 22px; text-align: right; font-weight: 800; font-size: 0.72rem; color: var(--muted); }
+
+    /* ── Divider ── */
+    .divider {
+      width: 100%;
+      max-width: 560px;
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.08);
     }
-    .btn-dashboard:hover { filter: brightness(1.1); }
+
+    /* ── States ── */
+    .loading { color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+    .error   { color: #fca5a5; font-size: 0.8rem; font-weight: 600; }
+    .error a { color: var(--muted); }
 
     .btn-back {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.9rem;
+      color: var(--muted); text-decoration: none;
+      font-weight: 700; font-size: 0.88rem;
     }
     .btn-back:hover { color: var(--text); }
-
-    .loading { color: var(--text-muted); font-size: 0.9rem; font-weight: 600; }
-    .error   { color: #fca5a5; font-size: 0.85rem; font-weight: 600; text-align: center; }
+    .btn-gc {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(79,70,229,0.2); border: 1px solid rgba(79,70,229,0.4);
+      color: var(--text); text-decoration: none;
+      font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.85rem;
+      padding: 11px 20px; border-radius: var(--radius); transition: filter 0.15s;
+    }
+    .btn-gc:hover { filter: brightness(1.15); }
   </style>
 </head>
 <body>
 
-  <div class="header">
-    <h1>🧠 QuizKids — Stats</h1>
-    <p>Tableau de bord des visites</p>
+  <div class="page-title">
+    <h1>📊 Tableau de bord</h1>
+    <p>Parties lancées — tous appareils</p>
   </div>
 
-  <div class="cards" id="cards">
-    <div class="card">
-      <span class="card-icon">👁️</span>
-      <span class="card-value" id="val-total">—</span>
-      <span class="card-label">Visites totales</span>
+  <!-- ── QuizKids ── -->
+  <div class="app-section" id="kids-section">
+    <div class="app-header">🧠 QuizKids <span>quizkids.fr</span></div>
+    <div class="cards">
+      <div class="card">
+        <span class="card-icon">📝</span>
+        <span class="card-value" id="k-val-1">—</span>
+        <span class="card-label">Quiz</span>
+      </div>
+      <div class="card">
+        <span class="card-icon">🌍</span>
+        <span class="card-value" id="k-val-2">—</span>
+        <span class="card-label">Défi géo</span>
+      </div>
+      <div class="card">
+        <span class="card-icon">🎭</span>
+        <span class="card-value" id="k-val-3">—</span>
+        <span class="card-label">Défi misc</span>
+      </div>
+      <div class="card">
+        <span class="card-icon">📅</span>
+        <span class="card-value" id="k-val-today">—</span>
+        <span class="card-label">Aujourd'hui</span>
+      </div>
     </div>
-    <div class="card">
-      <span class="card-icon">📅</span>
-      <span class="card-value" id="val-today">—</span>
-      <span class="card-label">Aujourd'hui</span>
-    </div>
-    <div class="card">
-      <span class="card-icon">📆</span>
-      <span class="card-value" id="val-week">—</span>
-      <span class="card-label">Cette semaine</span>
+    <div class="chart-block">
+      <div class="chart-title">📈 14 derniers jours</div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:var(--k1)"></span>Quiz</div>
+        <div class="legend-item"><span class="dot" style="background:var(--k2)"></span>Géo</div>
+        <div class="legend-item"><span class="dot" style="background:var(--k3)"></span>Misc</div>
+      </div>
+      <div id="chart-kids"><span class="loading">Chargement…</span></div>
     </div>
   </div>
 
-  <div class="chart-section">
-    <h2>📈 Visites des 14 derniers jours</h2>
-    <div id="chart"><span class="loading">Chargement…</span></div>
+  <hr class="divider" />
+
+  <!-- ── Crimes ── -->
+  <div class="app-section" id="crimes-section">
+    <div class="app-header">🔍 Crimes & Enquêtes <span>crimes.quizkids.fr</span></div>
+    <div class="cards">
+      <div class="card">
+        <span class="card-icon">🎖️</span>
+        <span class="card-value" id="c-val-1">—</span>
+        <span class="card-label">Enquêteur</span>
+      </div>
+      <div class="card">
+        <span class="card-icon">🕵️</span>
+        <span class="card-value" id="c-val-2">—</span>
+        <span class="card-label">Solo</span>
+      </div>
+      <div class="card">
+        <span class="card-icon">👥</span>
+        <span class="card-value" id="c-val-3">—</span>
+        <span class="card-label">Multi</span>
+      </div>
+      <div class="card">
+        <span class="card-icon">📅</span>
+        <span class="card-value" id="c-val-today">—</span>
+        <span class="card-label">Aujourd'hui</span>
+      </div>
+    </div>
+    <div class="chart-block">
+      <div class="chart-title">📈 14 derniers jours</div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:var(--c1)"></span>Enquêteur</div>
+        <div class="legend-item"><span class="dot" style="background:var(--c2)"></span>Solo</div>
+        <div class="legend-item"><span class="dot" style="background:var(--c3)"></span>Multi</div>
+      </div>
+      <div id="chart-crimes"><span class="loading">Chargement…</span></div>
+    </div>
   </div>
 
-  <a href="https://ajneb.goatcounter.com" target="_blank" rel="noopener" class="btn-dashboard">
+  <a href="https://ajneb.goatcounter.com" target="_blank" rel="noopener" class="btn-gc">
     📊 Dashboard complet GoatCounter ↗
   </a>
 
   <a href="/" class="btn-back">← Retour au quiz</a>
 
-  <script data-goatcounter="https://ajneb.goatcounter.com/count"
-          async src="//gc.zgo.at/count.js"></script>
-
   <script>
-    const GC_BASE = 'https://ajneb.goatcounter.com/api/v0';
+    const GC_BASE  = 'https://ajneb.goatcounter.com/api/v0';
+    const GC_TOKEN = '1zgsvwjk287ez1gqt80clz1sduh02a3t6rocd71szr85bscfrpk';
 
-    async function fetchStats() {
-      try {
-        const today = new Date();
-        const start = new Date(today);
-        start.setDate(start.getDate() - 13);
+    const KIDS_MODES = [
+      { key: '1', path: 'kids/quiz',      label: 'Quiz',      color: 'var(--k1)' },
+      { key: '2', path: 'kids/defi-geo',  label: 'Géo',       color: 'var(--k2)' },
+      { key: '3', path: 'kids/defi-misc', label: 'Misc',      color: 'var(--k3)' },
+    ];
+    const CRIMES_MODES = [
+      { key: '1', path: 'crimes/enqueteur', label: 'Enquêteur', color: 'var(--c1)' },
+      { key: '2', path: 'crimes/solo',      label: 'Solo',      color: 'var(--c2)' },
+      { key: '3', path: 'crimes/multi',     label: 'Multi',     color: 'var(--c3)' },
+    ];
 
-        const fmt = d => d.toISOString().slice(0, 10);
-        const params = new URLSearchParams({
-          start: fmt(start),
-          end:   fmt(today),
-          daily: 'true',
-          limit: 14,
-        });
-
-        const res = await fetch(`${GC_BASE}/stats/hits?${params}`, {
-          headers: { 'Accept': 'application/json' }
-        });
-
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        renderChart(data.hits ?? []);
-        renderCards(data.hits ?? []);
-
-      } catch (err) {
-        document.getElementById('chart').innerHTML =
-          `<p class="error">Impossible de charger les stats.<br>
-           <a href="https://ajneb.goatcounter.com" target="_blank" style="color:#a5b4fc">
-           Ouvre le dashboard GoatCounter ↗</a></p>`;
-        console.error(err);
+    function getLast14Days() {
+      const days = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        days.push(d.toISOString().slice(0, 10));
       }
+      return days;
     }
 
-    function renderCards(hits) {
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const weekAgo  = new Date(); weekAgo.setDate(weekAgo.getDate() - 7);
+    function fmtDay(iso) {
+      return new Date(iso + 'T00:00:00').toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+    }
 
-      let total = 0, todayCount = 0, weekCount = 0;
-
-      hits.forEach(h => {
-        const count = h.count ?? 0;
-        total += count;
-        if (h.day === todayStr) todayCount = count;
-        if (new Date(h.day) >= weekAgo) weekCount += count;
+    async function gcGet(path, params) {
+      const res = await fetch(`${GC_BASE}${path}?${params}`, {
+        headers: { Authorization: `Bearer ${GC_TOKEN}`, Accept: 'application/json' }
       });
-
-      document.getElementById('val-total').textContent = total.toLocaleString('fr-FR');
-      document.getElementById('val-today').textContent = todayCount.toLocaleString('fr-FR');
-      document.getElementById('val-week').textContent  = weekCount.toLocaleString('fr-FR');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
     }
 
-    function renderChart(hits) {
-      const chart = document.getElementById('chart');
-      if (!hits.length) {
-        chart.innerHTML = '<p class="loading">Pas encore de données.</p>';
-        return;
-      }
+    async function fetchDailyByPath(modePath, days) {
+      const p = new URLSearchParams({ start: days[0], end: days[days.length-1], daily: 'true', limit: 14, path: modePath });
+      const data = await gcGet('/stats/hits', p);
+      const map = {};
+      for (const h of (data.hits ?? [])) map[h.day] = h.count ?? 0;
+      return map;
+    }
 
-      const max = Math.max(...hits.map(h => h.count ?? 0), 1);
-      const fmt = d => {
-        const dt = new Date(d + 'T00:00:00');
-        return dt.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
-      };
+    async function fetchTotal(modePath, today) {
+      const p = new URLSearchParams({ start: '2020-01-01', end: today, limit: 1, path: modePath });
+      const data = await gcGet('/stats/hits', p);
+      return data.total ?? (data.hits ?? []).reduce((s, h) => s + (h.count ?? 0), 0);
+    }
 
-      chart.innerHTML = hits.map(h => {
-        const pct = Math.round(((h.count ?? 0) / max) * 100);
+    function renderStacked(containerId, days, modes, maps) {
+      const container = document.getElementById(containerId);
+      const maxTotal = Math.max(...days.map(d =>
+        modes.reduce((s, m) => s + (maps[m.key][d] || 0), 0)
+      ), 1);
+
+      container.innerHTML = days.map(day => {
+        const counts = modes.map(m => maps[m.key][day] || 0);
+        const total  = counts.reduce((a, b) => a + b, 0);
+        const segs   = modes.map((m, i) => {
+          const pct = Math.round((counts[i] / maxTotal) * 100);
+          return `<div class="seg" style="width:${pct}%;background:${m.color}"></div>`;
+        }).join('');
         return `
           <div class="bar-row">
-            <span class="bar-date">${fmt(h.day)}</span>
-            <div class="bar-track">
-              <div class="bar-fill" style="width:${pct}%"></div>
-            </div>
-            <span class="bar-count">${h.count ?? 0}</span>
+            <span class="bar-date">${fmtDay(day)}</span>
+            <div class="stacked-track">${segs}</div>
+            <span class="bar-count">${total || ''}</span>
           </div>`;
       }).join('');
     }
 
-    fetchStats();
+    async function loadSection(prefix, modes, chartId, todayId) {
+      const days  = getLast14Days();
+      const today = days[days.length - 1];
+
+      const maps = {};
+      await Promise.all(modes.map(async m => { maps[m.key] = await fetchDailyByPath(m.path, days); }));
+
+      const totals = await Promise.all(modes.map(m => fetchTotal(m.path, today)));
+
+      modes.forEach((m, i) => {
+        document.getElementById(`${prefix}-val-${m.key}`).textContent = totals[i];
+      });
+
+      const todayTotal = modes.reduce((s, m) => s + (maps[m.key][today] || 0), 0);
+      document.getElementById(todayId).textContent = todayTotal;
+
+      renderStacked(chartId, days, modes, maps);
+    }
+
+    async function main() {
+      const errMsg = (id) => {
+        document.getElementById(id).innerHTML =
+          '<span class="error">Erreur de chargement — <a href="https://ajneb.goatcounter.com" target="_blank">GoatCounter ↗</a></span>';
+      };
+
+      await Promise.allSettled([
+        loadSection('k', KIDS_MODES,   'chart-kids',   'k-val-today').catch(() => errMsg('chart-kids')),
+        loadSection('c', CRIMES_MODES, 'chart-crimes', 'c-val-today').catch(() => errMsg('chart-crimes')),
+      ]);
+    }
+
+    main();
   </script>
+  <script data-goatcounter="https://ajneb.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

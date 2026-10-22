@@ -234,6 +234,10 @@ function showFeedback(result, engine, onNext) {
   setTimeout(onNext, CONFIG.FEEDBACK_DELAY_MS);
 }
 
+function gcTrack(path) {
+  try { window.goatcounter?.count({ path, event: true }); } catch(e) {}
+}
+
 function startTimerUI(engine) {
   const timerBar = document.getElementById('timer-bar');
   timerBar.style.transition = 'none';
@@ -383,6 +387,7 @@ function renderRevisionResults(engine) {
 // ─── Quiz initialization ──────────────────────────────────────────────────────
 
 async function startQuiz() {
+  gcTrack('kids/quiz');
   const levelConf = getLevelConf();
   const levelKey = getActiveLevel();
   if (levelKey !== currentLevelKey) { allQuestions = null; currentLevelKey = levelKey; }
@@ -406,6 +411,7 @@ async function startQuiz() {
 }
 
 async function startRevision(themeKey) {
+  gcTrack('kids/quiz');
   const conf = REVISION_CONFIG[themeKey];
   if (!conf) return;
   try {
@@ -582,6 +588,7 @@ function buildDefiGame(data) {
 }
 
 async function startDefiDrapeaux() {
+  gcTrack('kids/defi-geo');
   if (!defiData) {
     try {
       const res = await fetch('./data/drapeaux-defi.json');
@@ -759,6 +766,7 @@ function buildCapitaleGame(data) {
 }
 
 async function startDefiCapitales() {
+  gcTrack('kids/defi-geo');
   if (!capitalesData) {
     try {
       const res = await fetch('./data/capitales-defi.json');
@@ -906,6 +914,7 @@ function buildLogosGame(data) {
 }
 
 async function startDefiLogos() {
+  gcTrack('kids/defi-misc');
   if (!logosData) {
     try {
       const res = await fetch('./data/logos-defi.json');
@@ -1326,6 +1335,7 @@ function geoRecordPanel(panelId, record, monthly, isNewRecord, isNewMonthly) {
 // ─── Défi Départements ────────────────────────────────────────────────────────
 
 async function startDefiDepartements() {
+  gcTrack('kids/defi-geo');
   if (!departementsData) {
     try {
       const res = await fetch('./data/departements-defi.json');
@@ -1472,6 +1482,7 @@ function endDefiDepartements(completed, erreur) {
 // ─── Défi Villes ──────────────────────────────────────────────────────────────
 
 async function startDefiVilles() {
+  gcTrack('kids/defi-geo');
   if (!villesData) {
     try {
       const res = await fetch('./data/villes-defi.json');
@@ -1622,6 +1633,7 @@ function endDefiVilles(completed, erreur) {
 // ─── Défi Pays ────────────────────────────────────────────────────────────────
 
 async function startDefiPays() {
+  gcTrack('kids/defi-geo');
   if (!paysData) {
     try {
       const res = await fetch('./data/pays-defi.json');
@@ -1880,6 +1892,7 @@ function init() {
 // ─── Histoire France & Monde ──────────────────────────────────────────────────
 
 async function startHistoire(mode) {
+  gcTrack('kids/defi-geo');
   histoireMode = mode;
   if (mode === 'france') {
     if (!histoireFrData) {
@@ -1999,6 +2012,7 @@ function showHistoireResults() {
 // ─── Sport : Qui a le plus ? ──────────────────────────────────────────────────
 
 async function startSport() {
+  gcTrack('kids/defi-misc');
   if (!sportData) {
     try { const r = await fetch('./data/sport-defi.json'); sportData = await r.json(); }
     catch (e) { console.error(e); showScreen('home'); return; }
@@ -2120,6 +2134,7 @@ function saveVraiFauxBest(score) {
 }
 
 async function startVraiFaux() {
+  gcTrack('kids/defi-misc');
   if (!vraiFauxData) {
     try { const r = await fetch('./data/vrai-faux.json'); vraiFauxData = await r.json(); }
     catch (e) { console.error(e); showScreen('home'); return; }
@@ -2227,6 +2242,7 @@ function saveAnagrammesBest(score) {
 }
 
 async function startDefiAnagrammes() {
+  gcTrack('kids/defi-misc');
   if (!anagrammesData) {
     try { const r = await fetch('./data/anagrammes-defi.json'); anagrammesData = await r.json(); }
     catch (e) { console.error(e); showScreen('home'); return; }
@@ -2350,6 +2366,7 @@ function saveQSJBest(score) {
 }
 
 async function startDefiQSJ() {
+  gcTrack('kids/defi-misc');
   if (!quisuisjeData) {
     try { const r = await fetch('./data/quisuisje-defi.json'); quisuisjeData = await r.json(); }
     catch (e) { console.error(e); showScreen('home'); return; }
@@ -2471,6 +2488,7 @@ function saveSciencesBest(score) {
 }
 
 async function startDefiSciences() {
+  gcTrack('kids/defi-misc');
   if (!sciencesData) {
     try { const r = await fetch('./data/sciences-defi.json'); sciencesData = await r.json(); }
     catch (e) { console.error(e); showScreen('home'); return; }
@@ -2574,6 +2592,7 @@ function saveTechnoBest(score) {
 }
 
 async function startDefiTechno() {
+  gcTrack('kids/defi-misc');
   if (!technoData) {
     try { const r = await fetch('./data/techno-defi.json'); technoData = await r.json(); }
     catch (e) { console.error(e); showScreen('home'); return; }
@@ -2728,6 +2747,36 @@ function cebOpsToSteps(ops) {
   return ops.map(o => `${o.a} ${o.op} ${o.b} = ${o.r}`);
 }
 
+// Exhaustive reachability check — no node limit, returns true as soon as target is found
+function cebIsReachable(numbers, target) {
+  function check(pool) {
+    for (let k = 0; k < pool.length; k++) {
+      if (pool[k] === target) return true;
+    }
+    if (pool.length < 2) return false;
+    for (let i = 0; i < pool.length; i++) {
+      for (let j = 0; j < pool.length; j++) {
+        if (i === j) continue;
+        const a = pool[i], b = pool[j];
+        const candidates = [a + b];
+        if (a > b) candidates.push(a - b);
+        const mul = a * b;
+        if (mul <= 9999) candidates.push(mul);
+        if (b > 1 && a % b === 0) candidates.push(a / b);
+        for (const r of candidates) {
+          if (r <= 0 || r > 9999 || !Number.isInteger(r)) continue;
+          const next = [];
+          for (let k = 0; k < pool.length; k++) if (k !== i && k !== j) next.push(pool[k]);
+          next.push(r);
+          if (check(next)) return true;
+        }
+      }
+    }
+    return false;
+  }
+  return check([...numbers]);
+}
+
 const CEB_LEVELS = [
   null,
   { ops: 2, targetMin: 100, targetMax: 600, label: '⭐ Débutant' },
@@ -2744,12 +2793,12 @@ function cebGeneratePuzzle(type, level) {
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const numbers = cebPickNumbers();
     const target = cfg.targetMin + Math.floor(Math.random() * (cfg.targetMax - cfg.targetMin + 1));
-    const ops = cebSolve(numbers, target);
     if (type === 'solvable') {
+      const ops = cebSolve(numbers, target);
       if (!ops || ops.length !== cfg.ops) continue;
       return { numbers, target, solvable: true, ops };
     } else {
-      if (ops) continue;
+      if (cebIsReachable(numbers, target)) continue;
       return { numbers, target, solvable: false, ops: null };
     }
   }
@@ -2768,6 +2817,7 @@ function startDefiCompte() {
 }
 
 function startDefiCompteWithLevel(level) {
+  gcTrack('kids/defi-misc');
   compteLevel = level;
   compteSession = [];
   for (let i = 0; i < 5; i++) {
