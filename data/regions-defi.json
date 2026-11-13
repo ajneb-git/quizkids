@@ -1,0 +1,35 @@
+{
+  "version": "1.0",
+  "description": "2 paliers × 9/8 régions françaises — 17 régions métropole et DOM, classées par facilité de reconnaissance sur la carte",
+  "tiers": [
+    {
+      "tier": 1,
+      "label": "Facile",
+      "pool": [
+        { "id": "BRE", "nom": "Bretagne",             "reponse": "Bretagne",             "choix": ["Bretagne", "Normandie", "Pays de la Loire", "Nouvelle-Aquitaine"] },
+        { "id": "NOR", "nom": "Normandie",             "reponse": "Normandie",             "choix": ["Normandie", "Bretagne", "Hauts-de-France", "Pays de la Loire"] },
+        { "id": "HDF", "nom": "Hauts-de-France",       "reponse": "Hauts-de-France",       "choix": ["Hauts-de-France", "Normandie", "Grand Est", "Île-de-France"] },
+        { "id": "GES", "nom": "Grand Est",             "reponse": "Grand Est",             "choix": ["Grand Est", "Hauts-de-France", "Bourgogne-Franche-Comté", "Auvergne-Rhône-Alpes"] },
+        { "id": "IDF", "nom": "Île-de-France",         "reponse": "Île-de-France",         "choix": ["Île-de-France", "Centre-Val de Loire", "Normandie", "Grand Est"] },
+        { "id": "PDL", "nom": "Pays de la Loire",      "reponse": "Pays de la Loire",      "choix": ["Pays de la Loire", "Bretagne", "Nouvelle-Aquitaine", "Centre-Val de Loire"] },
+        { "id": "NAQ", "nom": "Nouvelle-Aquitaine",    "reponse": "Nouvelle-Aquitaine",    "choix": ["Nouvelle-Aquitaine", "Occitanie", "Pays de la Loire", "Centre-Val de Loire"] },
+        { "id": "OCC", "nom": "Occitanie",             "reponse": "Occitanie",             "choix": ["Occitanie", "Nouvelle-Aquitaine", "Provence-Alpes-Côte d'Azur", "Auvergne-Rhône-Alpes"] },
+        { "id": "PAC", "nom": "Provence-Alpes-Côte d'Azur", "reponse": "Provence-Alpes-Côte d'Azur", "choix": ["Provence-Alpes-Côte d'Azur", "Occitanie", "Auvergne-Rhône-Alpes", "Corse"] }
+      ]
+    },
+    {
+      "tier": 2,
+      "label": "Difficile",
+      "pool": [
+        { "id": "CVL", "nom": "Centre-Val de Loire",      "reponse": "Centre-Val de Loire",      "choix": ["Centre-Val de Loire", "Île-de-France", "Bourgogne-Franche-Comté", "Pays de la Loire"] },
+        { "id": "BFC", "nom": "Bourgogne-Franche-Comté",  "reponse": "Bourgogne-Franche-Comté",  "choix": ["Bourgogne-Franche-Comté", "Grand Est", "Auvergne-Rhône-Alpes", "Centre-Val de Loire"] },
+        { "id": "ARA", "nom": "Auvergne-Rhône-Alpes",     "reponse": "Auvergne-Rhône-Alpes",     "choix": ["Auvergne-Rhône-Alpes", "Bourgogne-Franche-Comté", "Occitanie", "Provence-Alpes-Côte d'Azur"] },
+        { "id": "COR", "nom": "Corse",                    "reponse": "Corse",                    "choix": ["Corse", "Provence-Alpes-Côte d'Azur", "Occitanie", "La Réunion"] },
+        { "id": "971", "nom": "Guadeloupe",               "reponse": "Guadeloupe",               "choix": ["Guadeloupe", "Martinique", "La Réunion", "Guyane"] },
+        { "id": "972", "nom": "Martinique",               "reponse": "Martinique",               "choix": ["Martinique", "Guadeloupe", "La Réunion", "Guyane"] },
+        { "id": "973", "nom": "Guyane",                   "reponse": "Guyane",                   "choix": ["Guyane", "Martinique", "Guadeloupe", "La Réunion"] },
+        { "id": "974", "nom": "La Réunion",               "reponse": "La Réunion",               "choix": ["La Réunion", "Mayotte", "Guadeloupe", "Martinique"] }
+      ]
+    }
+  ]
+}

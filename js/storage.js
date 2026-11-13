@@ -255,3 +255,10 @@ export const getDefiPaysRecord              = _pays.get;
 export const saveDefiPaysRecord             = _pays.save;
 export const getDefiPaysMonthly             = _pays.getMonthly;
 export const saveDefiPaysMonthly            = _pays.saveMonthly;
+
+// ─── Défi Régions ─────────────────────────────────────────────────────────────
+const _reg = makeGeoRecordFns('defi_regions_record');
+export const getDefiRegionsRecord           = _reg.get;
+export const saveDefiRegionsRecord          = _reg.save;
+export const getDefiRegionsMonthly          = _reg.getMonthly;
+export const saveDefiRegionsMonthly         = _reg.saveMonthly;

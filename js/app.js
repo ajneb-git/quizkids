@@ -1,5 +1,5 @@
 import { CONFIG, LEVEL_CONFIG, REVISION_CONFIG } from './config.js';
-import { getActiveLevel, setActiveLevel, hasPlayedToday, getTodayScores, getTodayWrongAnswers, getBestScore, markPlayedToday, getDefiFlagRecord, saveDefiFlagRecord, getDefiCapitaleRecord, saveDefiCapitaleRecord, getDefiLogoRecord, saveDefiLogoRecord, getDefiLogoMonthlyRecord, saveDefiLogoMonthlyRecord, getDefiDepartementsRecord, saveDefiDepartementsRecord, getDefiDepartementsMonthly, saveDefiDepartementsMonthly, getDefiVillesRecord, saveDefiVillesRecord, getDefiVillesMonthly, saveDefiVillesMonthly, getDefiPaysRecord, saveDefiPaysRecord, getDefiPaysMonthly, saveDefiPaysMonthly } from './storage.js?v=7';
+import { getActiveLevel, setActiveLevel, hasPlayedToday, getTodayScores, getTodayWrongAnswers, getBestScore, markPlayedToday, getDefiFlagRecord, saveDefiFlagRecord, getDefiCapitaleRecord, saveDefiCapitaleRecord, getDefiLogoRecord, saveDefiLogoRecord, getDefiLogoMonthlyRecord, saveDefiLogoMonthlyRecord, getDefiDepartementsRecord, saveDefiDepartementsRecord, getDefiDepartementsMonthly, saveDefiDepartementsMonthly, getDefiVillesRecord, saveDefiVillesRecord, getDefiVillesMonthly, saveDefiVillesMonthly, getDefiPaysRecord, saveDefiPaysRecord, getDefiPaysMonthly, saveDefiPaysMonthly, getDefiRegionsRecord, saveDefiRegionsRecord, getDefiRegionsMonthly, saveDefiRegionsMonthly } from './storage.js?v=8';
 import { loadQuestions, loadRevisionQuestions, prepareQuestions, QuizEngine, RevisionEngine } from './quiz.js';
 import { renderResults, renderEncouragingMessage, renderWrongAnswers, renderComeBackTomorrow, setupShareButton } from './results.js';
 import { decodeScores, getRefFromHash, getShareUrl } from './share.js';
@@ -24,6 +24,8 @@ let deferredInstallPrompt = null;
 let departementsData = null; let currentDepartements = []; let departementsIndex = 0;
 let villesData = null;       let currentVilles = [];       let villesIndex = 0;
 let paysData = null;         let currentPays = [];          let paysIndex = 0;
+let regionsData = null;      let currentRegions = [];       let regionsIndex = 0;
+let regionsSvg = null;
 
 let histoireFrData = null;
 let histoireMondeData = null;
@@ -461,6 +463,11 @@ async function route() {
     return;
   }
 
+  if (hash === '#defi-regions') {
+    await startDefiRegions();
+    return;
+  }
+
   if (hash === '#defi-histoire-france') {
     await startHistoire('france');
     return;
@@ -749,10 +756,14 @@ function updateDefiRecordBadge() {
     { id: 'defi-departements-record',  fn: getDefiDepartementsRecord },
     { id: 'defi-villes-record',        fn: getDefiVillesRecord },
     { id: 'defi-pays-record',          fn: getDefiPaysRecord },
+    { id: 'defi-regions-record',       fn: getDefiRegionsRecord },
   ].forEach(({ id, fn }) => {
     const rec = fn();
     const el  = document.getElementById(id);
-    if (el && rec) { el.textContent = `🏆 Record : ${rec.niveau} / 50`; el.style.display = 'inline-block'; }
+    if (el && rec) {
+      const max = id === 'defi-regions-record' ? 17 : 50;
+      el.textContent = `🏆 Record : ${rec.niveau} / ${max}`; el.style.display = 'inline-block';
+    }
   });
 }
 
@@ -2931,6 +2942,155 @@ function endDefiCompte(perfect) {
     `${compteScore} bonne${compteScore !== 1 ? 's' : ''} réponse${compteScore !== 1 ? 's' : ''} sur ${compteSession.length}`;
   const bestEl = document.getElementById('ceb-result-best');
   bestEl.textContent = isNewBest && compteScore > 0 ? `🏅 Nouveau record : ${compteScore} !` : best > 0 ? `Meilleur score : ${best}` : '';
+}
+
+// ─── Défi Régions ─────────────────────────────────────────────────────────────
+
+async function startDefiRegions() {
+  gcTrack('kids/defi-geo');
+  if (!regionsData) {
+    try {
+      const res = await fetch('./data/regions-defi.json');
+      regionsData = await res.json();
+    } catch (e) { console.error('Erreur regions-defi.json', e); showScreen('home'); return; }
+  }
+  if (!regionsSvg) {
+    try { regionsSvg = await loadSvgMap('./maps/france-regions.svg'); }
+    catch (e) { console.error('Erreur france-regions.svg', e); showScreen('home'); return; }
+  }
+  currentRegions = buildDefiGame(regionsData);
+  regionsIndex = 0;
+  showScreen('defi-regions');
+  injectSvg('reg-map-container', regionsSvg);
+  setupMapZoom('reg-map-container');
+  renderRegRecord();
+  renderRegQuestion();
+}
+
+function renderRegRecord() {
+  const record = getDefiRegionsRecord();
+  const monthly = getDefiRegionsMonthly();
+  const el = document.getElementById('reg-record-live');
+  if (!el) return;
+  const parts = [];
+  if (record)  parts.push(`🏆 ${record.niveau}/17`);
+  if (monthly) parts.push(`📅 ${monthly.niveau}/17`);
+  el.textContent = parts.join('  ·  ');
+}
+
+function renderRegQuestion() {
+  document.getElementById('reg-map-container')?._resetZoom?.();
+  const q = currentRegions[regionsIndex];
+  const niveau = regionsIndex + 1;
+  const total = currentRegions.length;
+  document.getElementById('reg-level-label').textContent = `Niveau ${niveau} / ${total}`;
+  document.getElementById('reg-progress-fill').style.width = `${(regionsIndex / total) * 100}%`;
+
+  const svgEl = document.querySelector('#reg-map-container svg');
+  if (svgEl) highlightGeoPath(svgEl, q.id);
+
+  const feedback = document.getElementById('reg-feedback');
+  feedback.className = 'feedback hidden'; feedback.innerHTML = '';
+
+  const shuffled = [...q.choix].sort(() => Math.random() - 0.5);
+  const choicesEl = document.getElementById('reg-choices');
+  choicesEl.innerHTML = '';
+  shuffled.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn'; btn.textContent = choice;
+    btn.addEventListener('click', () => handleRegAnswer(choice, q));
+    choicesEl.appendChild(btn);
+  });
+}
+
+function handleRegAnswer(choice, q) {
+  const isCorrect = choice === q.reponse;
+  document.querySelectorAll('#reg-choices .choice-btn').forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent === q.reponse) btn.classList.add('correct');
+    else if (btn.textContent === choice && !isCorrect) btn.classList.add('incorrect');
+  });
+  const feedback = document.getElementById('reg-feedback');
+  if (isCorrect) {
+    feedback.className = 'feedback correct';
+    feedback.textContent = '✓ Bonne réponse !';
+    regionsIndex++;
+    if (regionsIndex >= currentRegions.length) setTimeout(() => endDefiRegions(true, null), 1500);
+    else setTimeout(renderRegQuestion, 1500);
+  } else {
+    feedback.className = 'feedback incorrect';
+    feedback.innerHTML = `✗ C'était : <strong>${q.reponse}</strong>`;
+    const svgEl = document.querySelector('#reg-map-container svg');
+    if (svgEl) {
+      const wrongItem = findInDefiData(regionsData, choice);
+      if (wrongItem?.id) highlightGeoPathError(svgEl, wrongItem.id);
+    }
+    setTimeout(() => endDefiRegions(false, { id: q.id, reponse: q.reponse, choixUser: choice }), 8000);
+  }
+}
+
+function endDefiRegions(completed, erreur) {
+  const total = currentRegions.length;
+  const niveauAtteint      = completed ? total : regionsIndex;
+  const isNewRecord        = saveDefiRegionsRecord(niveauAtteint);
+  const isNewMonthlyRecord = saveDefiRegionsMonthly(niveauAtteint);
+
+  showScreen('defi-regions-results');
+  document.getElementById('reg-result-icon').textContent  = completed ? '🏆' : '💥';
+  document.getElementById('reg-result-title').textContent = completed ? 'Bravo, défi complété !' : 'Game over !';
+  document.getElementById('reg-result-score').textContent = `${niveauAtteint} / ${total}`;
+
+  const record  = getDefiRegionsRecord();
+  const monthly = getDefiRegionsMonthly();
+
+  let msg = '';
+  if (completed)                msg = '🎉 Parfait ! Tu connais toutes les régions !';
+  else if (niveauAtteint === 0) msg = 'Aïe, dès la première région ! À retenter !';
+  else if (niveauAtteint < 5)   msg = 'Bon début ! Tu maîtrises les grandes régions.';
+  else if (niveauAtteint < 10)  msg = 'Pas mal ! Quelques régions te résistent encore.';
+  else if (niveauAtteint < 15)  msg = 'Très bien ! Tu es calé en géographie française !';
+  else                          msg = 'Exceptionnel ! Tu frôles la perfection !';
+  document.getElementById('reg-result-msg').textContent = msg;
+
+  const recordEl = document.getElementById('reg-result-record');
+  if (isNewRecord || isNewMonthlyRecord) {
+    recordEl.style.display = 'block';
+    if (isNewRecord && niveauAtteint === total) recordEl.textContent = `🏆 Record absolu — ${total}/${total} !`;
+    else if (isNewRecord)        recordEl.textContent = `🏆 Nouveau record all-time : ${niveauAtteint}/${total} !`;
+    else if (isNewMonthlyRecord) recordEl.textContent = `📅 Nouveau record du mois : ${niveauAtteint}/${total} !`;
+  } else { recordEl.style.display = 'none'; }
+
+  geoRecordPanel('reg-result-records', record, monthly, isNewRecord, isNewMonthlyRecord);
+
+  const errorEl = document.getElementById('reg-result-error');
+  if (erreur) {
+    errorEl.innerHTML = `
+      <p class="defi-error-title">La région qui t'a arrêté :</p>
+      <p>Tu as répondu <span class="wrong-answer-text">${erreur.choixUser}</span></p>
+      <p>✓ La bonne réponse était : <strong>${erreur.reponse}</strong></p>`;
+    if (regionsSvg) {
+      const wrap = document.createElement('div');
+      wrap.className = 'map-container';
+      wrap.style.cssText = 'margin:10px auto;width:160px;height:108px';
+      const mini = regionsSvg.cloneNode(true);
+      mini.setAttribute('width', '100%'); mini.setAttribute('height', '100%');
+      mini.removeAttribute('style');
+      highlightGeoPath(mini, erreur.id);
+      wrap.appendChild(mini);
+      errorEl.insertBefore(wrap, errorEl.children[1]);
+    }
+  } else { errorEl.innerHTML = ''; }
+
+  document.getElementById('btn-reg-replay').onclick = () => {
+    currentRegions = buildDefiGame(regionsData);
+    regionsIndex = 0;
+    showScreen('defi-regions');
+    injectSvg('reg-map-container', regionsSvg);
+    setupMapZoom('reg-map-container');
+    renderRegRecord();
+    renderRegQuestion();
+  };
+  updateDefiRecordBadge();
 }
 
 document.addEventListener('DOMContentLoaded', init);
