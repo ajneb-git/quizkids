@@ -163,32 +163,6 @@ body{
 .feedback-msg{font-size:.9em;font-weight:600}
 .btn-next{padding:10px 24px;font-size:.9em}
 
-/* ── Prize overlay ──────────────────────────────────────────────────── */
-#prize-overlay{
-  position:fixed;inset:0;z-index:10;
-  background:rgba(0,0,0,.85);backdrop-filter:blur(6px);
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  gap:16px;padding:24px;
-  opacity:0;pointer-events:none;transition:opacity .3s;
-}
-#prize-overlay.show{opacity:1;pointer-events:all}
-.prize-box{
-  background:var(--card);border-radius:24px;
-  border:3px solid var(--gold);
-  box-shadow:0 0 40px rgba(245,197,24,.35), var(--shadow);
-  padding:32px 28px;text-align:center;max-width:420px;width:100%;
-}
-.prize-box .big-emoji{font-size:4em;animation:pulse 1.2s ease-in-out infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-.prize-box h2{font-size:1.6em;margin:12px 0 4px;color:var(--gold)}
-.prize-box p{color:var(--muted);font-size:.92em}
-.prize-label{
-  margin:16px 0;padding:12px 20px;
-  background:rgba(245,197,24,.1);border:2px dashed var(--gold);
-  border-radius:12px;font-size:1em;font-weight:700;color:var(--gold);
-}
-
 /* ── End screen ─────────────────────────────────────────────────────── */
 #end{justify-content:center;align-items:center;gap:16px}
 .end-box{
@@ -200,12 +174,6 @@ body{
 .end-box .score-sub{color:var(--muted);font-size:.9em;margin-bottom:16px}
 .end-box h2{font-size:1.4em;margin-bottom:4px}
 .stars-row{font-size:2em;letter-spacing:4px;margin:8px 0}
-.prize-won{
-  background:rgba(245,197,24,.1);border:2px solid var(--gold);
-  border-radius:12px;padding:12px 16px;margin:14px 0;
-  font-size:.95em;color:var(--gold);font-weight:700;
-}
-.no-prize{color:var(--muted);font-size:.85em;margin:8px 0}
 
 /* ── Leaderboard ────────────────────────────────────────────────────── */
 #leaderboard{padding:16px}
@@ -229,7 +197,6 @@ body{
 @media(max-width:420px){
   .level-grid{grid-template-columns:1fr}
   .answers-grid{grid-template-columns:1fr}
-  .prize-box h2{font-size:1.3em}
 }
 </style>
 </head>
@@ -279,19 +246,6 @@ body{
   </div>
 </div>
 
-<!-- ═══════════════════ PRIZE OVERLAY ═══════════════════════════════ -->
-<div id="prize-overlay">
-  <div class="prize-box">
-    <div class="big-emoji">🎁</div>
-    <h2>Cadeau débloqué !</h2>
-    <p id="prize-player-name"></p>
-    <div class="prize-label" id="prize-label-txt"></div>
-    <div class="btn-row">
-      <button class="btn btn-green" onclick="claimPrize()">🍬 Je réclame mon cadeau !</button>
-      <button class="btn btn-outline" onclick="continueAfterPrize()">🏆 Je continue pour le record !</button>
-    </div>
-  </div>
-</div>
 
 <!-- ═══════════════════ END ══════════════════════════════════════════ -->
 <div id="end" class="screen">
@@ -300,7 +254,6 @@ body{
     <div class="score-sub">questions réussies sur 25</div>
     <div class="stars-row" id="end-stars"></div>
     <h2 id="end-name"></h2>
-    <div id="end-prize"></div>
     <div id="end-rank"></div>
     <div class="btn-row" style="margin-top:20px">
       <button class="btn btn-outline" onclick="showLeaderboard()">📊 Classement</button>
@@ -320,15 +273,13 @@ body{
 /* ══════════════════════════════════════════════════════════════════
    CONFIG
 ══════════════════════════════════════════════════════════════════ */
-const PRIZE_LABEL = "1 bonbon 🍬";  // ← modifiable facilement
-
 const LEVELS = [
-  { id:'maternelle', label:'Maternelle',  emoji:'⭐', age:'PS · MS · GS', threshold:7 },
-  { id:'cp-ce1',     label:'CP — CE1',    emoji:'📚', age:'6 – 8 ans',    threshold:10 },
-  { id:'ce2-cm1',    label:'CE2 — CM1',   emoji:'🎒', age:'8 – 10 ans',   threshold:12 },
-  { id:'cm2',        label:'CM2',         emoji:'🎓', age:'10 – 11 ans',  threshold:14 },
-  { id:'college',    label:'Collège',     emoji:'📖', age:'11 – 15 ans',  threshold:16 },
-  { id:'parents',    label:'Parents',     emoji:'🏆', age:'Adultes',      threshold:16 },
+  { id:'maternelle', label:'Maternelle',  emoji:'⭐', age:'PS · MS · GS' },
+  { id:'cp-ce1',     label:'CP — CE1',    emoji:'📚', age:'6 – 8 ans'    },
+  { id:'ce2-cm1',    label:'CE2 — CM1',   emoji:'🎒', age:'8 – 10 ans'   },
+  { id:'cm2',        label:'CM2',         emoji:'🎓', age:'10 – 11 ans'  },
+  { id:'college',    label:'Collège',     emoji:'📖', age:'11 – 15 ans'  },
+  { id:'parents',    label:'Parents',     emoji:'🏆', age:'Adultes'      },
 ];
 
 /* ══════════════════════════════════════════════════════════════════
@@ -781,8 +732,7 @@ let playerName      = '';
 let gameQuestions   = [];     // 25 questions for current game
 let questionIndex   = 0;
 let score           = 0;
-let prizeUnlocked   = false;
-let prizeClaimed    = false;
+
 let answeredCorrect = false;
 
 /* ══════════════════════════════════════════════════════════════════
@@ -917,8 +867,6 @@ function startGame(){
   gameQuestions = buildGame(currentLevel.id);
   questionIndex = 0;
   score = 0;
-  prizeUnlocked = false;
-  prizeClaimed  = false;
   renderQuestion();
   showScreen('quiz');
 }
@@ -988,44 +936,6 @@ function handleNext(){
 }
 
 function nextQuestion(){
-  // Check prize unlock after answering
-  if(score>=currentLevel.threshold && !prizeUnlocked){
-    prizeUnlocked=true;
-    // show prize overlay after short delay
-    setTimeout(showPrizeOverlay, 150);
-    return;
-  }
-
-  questionIndex++;
-  if(questionIndex>=gameQuestions.length){
-    endGame();
-  } else {
-    renderQuestion();
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════
-   PRIZE OVERLAY
-══════════════════════════════════════════════════════════════════ */
-function showPrizeOverlay(){
-  document.getElementById('prize-player-name').textContent =
-    `${playerName} — ${score} bonne${score>1?'s':''} réponse${score>1?'s':''} !`;
-  document.getElementById('prize-label-txt').textContent = PRIZE_LABEL;
-  document.getElementById('prize-overlay').classList.add('show');
-}
-
-function hidePrizeOverlay(){
-  document.getElementById('prize-overlay').classList.remove('show');
-}
-
-function claimPrize(){
-  prizeClaimed = true;
-  hidePrizeOverlay();
-  endGame();
-}
-
-function continueAfterPrize(){
-  hidePrizeOverlay();
   questionIndex++;
   if(questionIndex>=gameQuestions.length){
     endGame();
@@ -1045,13 +955,6 @@ function endGame(){
   document.getElementById('end-score').textContent = score;
   document.getElementById('end-stars').textContent = stars(score);
   document.getElementById('end-name').textContent  = playerName;
-
-  const prizeEl = document.getElementById('end-prize');
-  if(prizeUnlocked){
-    prizeEl.innerHTML=`<div class="prize-won">🎁 Cadeau débloqué ! ${PRIZE_LABEL}</div>`;
-  } else {
-    prizeEl.innerHTML=`<p class="no-prize">Pas encore le cadeau — seuil : ${currentLevel.threshold}/25. Bonne chance la prochaine fois !</p>`;
-  }
 
   const rankEl = document.getElementById('end-rank');
   if(rank){
@@ -1076,7 +979,7 @@ function showLeaderboard(){
   LEVELS.forEach(l=>{
     const top = lb[l.id]||[];
     html += `<div class="lb-section">
-      <h3>${l.emoji} ${l.label} <span style="font-size:.8em;color:#3a5068">· seuil ${l.threshold}/25</span></h3>`;
+      <h3>${l.emoji} ${l.label}</h3>`;
     if(!top.length){
       html += `<p class="lb-empty">Aucun score pour ce niveau</p>`;
     } else {
