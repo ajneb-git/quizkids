@@ -882,7 +882,7 @@ function renderPrevTop(){
   }
   const medals=['🥇','🥈','🥉'];
   el.innerHTML='<h4>🏆 Classement actuel</h4>'+top.map((e,i)=>`
-    <div class="row"><span class="medal">${medals[i]}</span><span>${e.name}</span><span style="color:var(--gold);font-weight:700">${e.score}/25</span></div>
+    <div class="row"><span class="medal">${medals[i]}</span><span>${e.name}</span><span style="color:var(--gold);font-weight:700">${e.score}</span></div>
   `).join('');
 }
 
@@ -1059,7 +1059,7 @@ function showLeaderboard(){
         html+=`<div class="lb-row">
           <span class="pos ${posClass[i]}">${medals[i]}</span>
           <span class="nm">${e.name}</span>
-          <span class="sc">${e.score}/25</span>
+          <span class="sc">${e.score}</span>
         </div>`;
       });
     }
