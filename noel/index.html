@@ -275,7 +275,7 @@ body{
   <div class="answers-grid" id="answers-grid"></div>
   <div class="feedback-row">
     <span class="feedback-msg" id="feedback-msg"></span>
-    <button class="btn btn-gold btn-next" id="btn-next" style="display:none" onclick="nextQuestion()">Suivant →</button>
+    <button class="btn btn-gold btn-next" id="btn-next" style="display:none" onclick="handleNext()">Suivant →</button>
   </div>
 </div>
 
@@ -388,21 +388,27 @@ maternelle:[
   {q:"Quelle boisson célèbre vient de Bordeaux ?",e:"🍷",a:["Du vin","De la bière","Du jus de pomme","Du lait"],d:1},
   {q:"Quel grand cours d'eau passe dans notre ville ?",e:"🌊",a:["La Garonne","La Seine","La Loire","Le Rhône"],d:2},
   {q:"Quel océan se trouve à seulement 45 km de chez nous ?",e:"🌊",a:["L'Atlantique","Le Pacifique","La Méditerranée","L'Indien"],d:3},
+  /* Absurdes */
+  {q:"Qu'est-ce qu'on met dans une chaussure pour marcher ?",e:"👟",a:["Son pied","Son goûter","Son doudou","Son chat"],d:1},
+  {q:"Quel est le petit-déjeuner idéal selon les professionnels de santé ?",e:"🍳",a:["Céréales, fruit et produit laitier","Nuggets-frites","Saucisse au chocolat","Poisson pané"],d:1},
+  {q:"Qu'est-ce qui fait le plus de bruit ?",e:"🔊",a:["Une classe de maternelle en fin de journée","Un avion qui décolle","Un scooter qui démarre","Un camion de pompiers"],d:1},
+  {q:"Qu'est-ce qui va le plus vite ?",e:"🚀",a:["Un avion","Un train","Une voiture","Papa ou maman sur leur vélo quand on est en retard le matin"],d:2},
+  {q:"Qui court le plus vite : une tortue, un escargot, un guépard ou la maîtresse ?",e:"🐆",a:["Le guépard","La maîtresse","Une tortue","Un escargot"],d:2},
 ],
 
 /* ──────────────────── CP — CE1 ────────────────────────────────── */
 'cp-ce1':[
   /* d=1 */
   {q:"Quelle est la capitale de la France ?",        e:"🗼",a:["Paris","Lyon","Marseille","Bordeaux"],d:1},
-  {q:"Combien font 5 × 2 ?",                         e:"🔢",a:["10","8","12","15"],d:1},
+  {q:"Combien font 3 + 4 ?",                         e:"🔢",a:["7","6","8","5"],d:1},
   {q:"Quel oiseau ne sait pas voler mais nage très bien ?",e:"🐧",a:["Le pingouin","La mouette","Le perroquet","Le canari"],d:1},
   {q:"Comment s'appelle le héros principal de Harry Potter ?",e:"⚡",a:["Harry Potter","Ron Weasley","Hermione","Drago Malefoy"],d:1},
   {q:"Combien y a-t-il de mois dans une année ?",    e:"📅",a:["12","10","11","13"],d:1},
   {q:"De quelle couleur est le drapeau français ?",  e:"🇫🇷",a:["Bleu, blanc, rouge","Rouge, blanc, bleu","Bleu, rouge, blanc","Vert, blanc, rouge"],d:1},
   {q:"Quel animal est le symbole de la France ?",    e:"🐓",a:["Le coq","Le lion","L'aigle","La poule"],d:1},
-  {q:"Combien font 15 − 8 ?",                        e:"🔢",a:["7","6","8","9"],d:1},
-  {q:"Quel est le plus grand mammifère du monde ?",  e:"🐋",a:["La baleine bleue","L'éléphant","Le requin baleine","La girafe"],d:1},
-  {q:"Quel est le nombre de jours dans une année normale ?",e:"📆",a:["365","360","350","366"],d:1},
+  {q:"Combien font 10 − 4 ?",                        e:"🔢",a:["6","5","7","8"],d:1},
+  {q:"Quel est le plus grand animal du monde ?",     e:"🐋",a:["La baleine bleue","L'éléphant","Le requin baleine","La girafe"],d:1},
+  {q:"Quel est le nombre de jours dans une semaine ?",e:"📆",a:["7","5","10","6"],d:1},
   /* d=2 */
   {q:"Comment s'appelle le héros gaulois qui résiste aux Romains ?",e:"⚔️",a:["Astérix","Obélix","Abraracourcix","Idéfix"],d:2},
   {q:"Quel fleuve traverse Paris ?",                 e:"🌊",a:["La Seine","La Loire","Le Rhône","La Garonne"],d:2},
@@ -442,21 +448,29 @@ maternelle:[
   {q:"Quel océan se trouve à 45 km de Bordeaux ?",e:"🌊",a:["L'Atlantique","Le Pacifique","La Méditerranée","L'Indien"],d:2},
   {q:"Quel pays est le plus proche de Bordeaux ?",e:"🗺️",a:["L'Espagne","Le Portugal","L'Italie","La Belgique"],d:3},
   {q:"Quel club de rugby joue à Bordeaux ?",e:"🏉",a:["L'UBB (Union Bordeaux Bègles)","Le Stade Toulousain","Le Racing 92","Clermont"],d:3},
+  {q:"Jean Cocteau, l'artiste dont notre école porte le nom, était connu comme…",e:"🎭",a:["Poète, cinéaste et dessinateur","Musicien de jazz","Sportif olympique","Scientifique"],d:2},
+  /* Absurdes */
+  {q:"Quel est le petit-déjeuner idéal selon les professionnels de santé ?",e:"🍳",a:["Céréales, fruit et produit laitier","Tacos 3 viandes","Raclette","Tasty crousty"],d:1},
+  {q:"Qu'est-ce qui fait le plus de bruit ?",e:"🔊",a:["Une classe de primaire en fin de journée","Un avion qui décolle","Un scooter qui démarre","Un camion de pompiers"],d:1},
+  {q:"Qu'est-ce qui va le plus vite ?",e:"🚀",a:["Un avion","Un train","Une voiture","Papa ou maman sur leur vélo quand on est en retard le matin"],d:2},
+  {q:"Qui court le plus vite : une poule, un renard, un guépard ou Kylian Mbappé ?",e:"🐆",a:["Le guépard","Kylian Mbappé","Une poule","Un renard"],d:2},
+  {q:"Qui a gagné le plus de Ballons d'Or de l'histoire : Zinedine Zidane, Désiré Doué, Lionel Messi ou Céline Seguin ?",e:"🏆",a:["Lionel Messi","Zinedine Zidane","Désiré Doué","Céline Seguin"],d:2},
+  {q:"À quoi servent les copeaux dans la cour de récréation ?",e:"🪵",a:["À garder la cour plus fraîche","À boucher les toilettes","À ramener des souvenirs à la maison","À manger quand on a un petit creux"],d:2},
 ],
 
 /* ──────────────────── CE2 — CM1 ───────────────────────────────── */
 'ce2-cm1':[
   /* d=1 */
   {q:"Qui a écrit « Le Petit Prince » ?",            e:"📖",a:["Antoine de Saint-Exupéry","Jules Verne","Victor Hugo","Marcel Pagnol"],d:1},
-  {q:"Quel est le premier homme à avoir été dans l'espace ?",e:"🚀",a:["Youri Gagarine","Neil Armstrong","Buzz Aldrin","John Glenn"],d:1},
-  {q:"Quelle est la formule de l'eau ?",             e:"💧",a:["H₂O","CO₂","O₂","HCl"],d:1},
-  {q:"Quel est le plus petit pays du monde ?",       e:"🌍",a:["Le Vatican","Monaco","Saint-Marin","Liechtenstein"],d:1},
-  {q:"Comment s'appelle le roi de France qui a construit Versailles ?",e:"👑",a:["Louis XIV","Louis XVI","François Ier","Napoléon"],d:1},
+  {q:"Quelle est la capitale de la France ?",        e:"🗼",a:["Paris","Lyon","Marseille","Bordeaux"],d:1},
+  {q:"Quel fleuve traverse Paris ?",                 e:"🌊",a:["La Seine","La Loire","Le Rhône","La Garonne"],d:1},
+  {q:"Quel est le plus grand océan du monde ?",      e:"🌊",a:["L'océan Pacifique","L'océan Atlantique","L'océan Indien","L'océan Arctique"],d:1},
+  {q:"Comment s'appelle le lion dans Le Roi Lion ?", e:"🦁",a:["Simba","Mufasa","Timon","Pumbaa"],d:1},
   {q:"Quelle est la capitale du Japon ?",            e:"🇯🇵",a:["Tokyo","Osaka","Kyoto","Hiroshima"],d:1},
-  {q:"En quelle année Christophe Colomb a-t-il découvert l'Amérique ?",e:"⛵",a:["1492","1500","1450","1517"],d:1},
+  {q:"Quel est le continent le plus grand ?",        e:"🌍",a:["L'Asie","L'Afrique","L'Europe","L'Amérique"],d:1},
   {q:"Quelle est la planète la plus grande du système solaire ?",e:"🪐",a:["Jupiter","Saturne","Uranus","Neptune"],d:1},
-  {q:"Combien d'os y a-t-il dans le corps humain adulte ?",e:"🦴",a:["206","150","350","100"],d:1},
-  {q:"Quel est le plus grand désert chaud du monde ?",e:"🏜️",a:["Le Sahara","L'Arabie","Le Kalahari","Le Gobi"],d:1},
+  {q:"Combien y a-t-il de planètes dans notre système solaire ?",e:"🌌",a:["8","9","7","10"],d:1},
+  {q:"Quel est le plus grand désert du monde ?",     e:"🏜️",a:["Le Sahara","L'Arabie","Le Kalahari","Le Gobi"],d:1},
   /* d=2 */
   {q:"Qui a peint le plafond de la Chapelle Sixtine ?",e:"🎨",a:["Michel-Ange","Léonard de Vinci","Raphaël","Botticelli"],d:2},
   {q:"Quel est le symbole chimique de l'or ?",       e:"✨",a:["Au","Or","Go","Ag"],d:2},
@@ -496,21 +510,29 @@ maternelle:[
   {q:"Quel est le plus célèbre pont historique de Bordeaux, construit en 1822 ?",e:"🌉",a:["Le Pont de Pierre","Le Pont d'Aquitaine","Le Pont Chaban-Delmas","Le Pont Mitterrand"],d:3},
   {q:"Quel écrivain né à Bordeaux a reçu le prix Nobel de littérature en 1952 ?",e:"🏆",a:["François Mauriac","Montesquieu","André Maurois","Michel de Montaigne"],d:3},
   {q:"Quel philosophe des Lumières, auteur de « L'Esprit des lois », est né près de Bordeaux ?",e:"📖",a:["Montesquieu","Voltaire","Rousseau","Diderot"],d:4},
+  {q:"Jean Cocteau, l'artiste dont notre école porte le nom, était connu comme…",e:"🎭",a:["Poète, cinéaste et dessinateur","Musicien de jazz","Sportif olympique","Scientifique"],d:1},
+  /* Absurdes */
+  {q:"Quel est le petit-déjeuner idéal selon les professionnels de santé ?",e:"🍳",a:["Céréales, fruit et produit laitier","Tacos 3 viandes","Raclette","Tasty crousty"],d:1},
+  {q:"Qu'est-ce qui fait le plus de bruit ?",e:"🔊",a:["Une classe de primaire en fin de journée","Un avion qui décolle","Un scooter qui démarre","Un camion de pompiers"],d:1},
+  {q:"Qu'est-ce qui va le plus vite ?",e:"🚀",a:["Un avion","Un train","Une voiture","Papa ou maman sur leur vélo quand on est en retard le matin"],d:2},
+  {q:"Quelle épreuve n'existe PAS aux Jeux Olympiques d'été : le tennis, le judo, la natation ou le poule-renard-vipère ?",e:"🐔",a:["Le poule-renard-vipère","Le tennis","Le judo","La natation"],d:2},
+  {q:"Qui a remporté le plus de Ballons d'Or de l'histoire : Zinedine Zidane, Kylian Mbappé, Lionel Messi ou Céline Seguin ?",e:"🏆",a:["Lionel Messi","Zinedine Zidane","Kylian Mbappé","Céline Seguin"],d:2},
+  {q:"À quoi servent les copeaux dans la cour de récréation ?",e:"🪵",a:["À garder la cour plus fraîche","À boucher les toilettes","À ramener des souvenirs à la maison","À manger quand on a un petit creux"],d:2},
 ],
 
 /* ──────────────────── CM2 ─────────────────────────────────────── */
 cm2:[
   /* d=1 */
   {q:"Quelle est la capitale de la Chine ?",         e:"🇨🇳",a:["Pékin","Shanghai","Hong Kong","Canton"],d:1},
-  {q:"En quelle année Napoléon a-t-il été couronné empereur ?",e:"👑",a:["1804","1799","1812","1815"],d:1},
   {q:"Qui a écrit « Les Misérables » ?",             e:"📖",a:["Victor Hugo","Émile Zola","Gustave Flaubert","Stendhal"],d:1},
-  {q:"Quelle est la capitale du Canada ?",           e:"🇨🇦",a:["Ottawa","Toronto","Montréal","Vancouver"],d:1},
-  {q:"Quel est le nombre π (pi) arrondi à deux décimales ?",e:"📐",a:["3,14","3,16","3,12","3,18"],d:1},
-  {q:"Quelle est la date de la prise de la Bastille ?",e:"🏰",a:["14 juillet 1789","4 août 1789","14 juillet 1793","1er janvier 1800"],d:1},
   {q:"Quel compositeur était sourd en composant sa 9e symphonie ?",e:"🎼",a:["Beethoven","Mozart","Schubert","Bach"],d:1},
   {q:"Qui a peint « La Joconde » ?",                 e:"🎨",a:["Léonard de Vinci","Michel-Ange","Raphaël","Botticelli"],d:1},
-  {q:"Quelle est la formule chimique du sel de cuisine ?",e:"🧂",a:["NaCl","H₂O","CO₂","HCl"],d:1},
-  {q:"En quelle année a eu lieu la Révolution russe ?",e:"🗓️",a:["1917","1905","1920","1914"],d:1},
+  {q:"Quelle est la date de la Révolution française ?",e:"🏰",a:["1789","1793","1750","1800"],d:1},
+  {q:"Quelle est la capitale du Brésil ?",           e:"🇧🇷",a:["Brasília","Rio de Janeiro","São Paulo","Salvador"],d:1},
+  {q:"Qui a composé « Le Boléro » ?",                e:"🎼",a:["Maurice Ravel","Beethoven","Chopin","Bach"],d:1},
+  {q:"Quel est le plus long fleuve du monde ?",      e:"🌊",a:["Le Nil","L'Amazone","Le Yangtsé","Le Mississippi"],d:1},
+  {q:"Jean Cocteau, l'artiste dont notre école porte le nom, était connu comme…",e:"🎭",a:["Poète, cinéaste et dessinateur","Musicien de jazz","Sportif olympique","Scientifique"],d:1},
+  {q:"Quel gaz respirons-nous principalement pour vivre ?",e:"💨",a:["L'oxygène","L'azote","Le CO₂","L'hydrogène"],d:1},
   /* d=2 */
   {q:"Comment s'appelle la bande dessinée belge dont le héros voyage avec son chien Milou ?",e:"🔍",a:["Tintin","Astérix","Lucky Luke","Blake et Mortimer"],d:2},
   {q:"Quel est le symbole chimique du sodium ?",     e:"⚗️",a:["Na","So","Sd","Sm"],d:2},
@@ -547,27 +569,33 @@ cm2:[
   /* Bordeaux */
   {q:"Qui était Jean Cocteau ?",e:"🎭",a:["Un artiste polyvalent : poète, cinéaste et dessinateur","Un peintre impressionniste","Un musicien classique","Un architecte parisien"],d:2},
   {q:"Qui a été maire de Bordeaux pendant presque 50 ans (1947–1995) ?",e:"👑",a:["Jacques Chaban-Delmas","Alain Juppé","François Mauriac","Pierre Hurmic"],d:2},
-  /* Maire 2026 : à décommenter et compléter après les élections municipales */
-  /* {q:"Qui est le maire de Bordeaux depuis 2026 ?",e:"🏛️",a:["???","Pierre Hurmic","Alain Juppé","Nicolas Florian"],d:3}, */
+  {q:"Qui est le maire de Bordeaux depuis 2026 ?",e:"🏛️",a:["Thomas Cazenave","Pierre Hurmic","Alain Juppé","Jacques Chaban-Delmas"],d:3},
   {q:"Quel est le cépage rouge dominant dans les vins de Saint-Émilion et Pomerol ?",e:"🍷",a:["Le Merlot","Le Cabernet-Sauvignon","Le Pinot Noir","La Syrah"],d:3},
   {q:"Quel philosophe des Lumières, auteur de « L'Esprit des lois », est né près de Bordeaux ?",e:"📖",a:["Montesquieu","Voltaire","Rousseau","Diderot"],d:3},
   {q:"Quel écrivain bordelais a reçu le prix Nobel de littérature en 1952 ?",e:"🏆",a:["François Mauriac","Montesquieu","André Maurois","Marguerite Yourcenar"],d:3},
   {q:"En quelle année Bordeaux a-t-elle été inscrite au patrimoine mondial de l'UNESCO ?",e:"🏛️",a:["2007","2000","2010","1995"],d:4},
+  /* Absurdes */
+  {q:"Quel est le petit-déjeuner idéal selon les professionnels de santé ?",e:"🍳",a:["Céréales, fruit et produit laitier","Tacos 3 viandes","Raclette","Tasty crousty"],d:1},
+  {q:"Qu'est-ce qui fait le plus de bruit ?",e:"🔊",a:["Une classe de primaire en fin de journée","Un avion qui décolle","Un scooter qui démarre","Un camion de pompiers"],d:1},
+  {q:"Qu'est-ce qui va le plus vite ?",e:"🚀",a:["Un avion","Un train","Une voiture","Papa ou maman sur leur vélo quand on est en retard le matin"],d:2},
+  {q:"Quelle discipline n'existe PAS aux JO d'hiver : le biathlon, le ski de fond, le curling ou le poule-renard-vipère ?",e:"🐔",a:["Le poule-renard-vipère","Le biathlon","Le ski de fond","Le curling"],d:2},
+  {q:"Qui a remporté le plus de Ballons d'Or dans l'histoire du football : Kylian Mbappé, Zinedine Zidane, Lionel Messi ou Céline Seguin ?",e:"🏆",a:["Lionel Messi","Kylian Mbappé","Zinedine Zidane","Céline Seguin"],d:2},
+  {q:"À quoi servent les copeaux dans la cour de récréation ?",e:"🪵",a:["À garder la cour plus fraîche","À boucher les toilettes","À ramener des souvenirs à la maison","À manger quand on a un petit creux"],d:2},
 ],
 
 /* ──────────────────── COLLÈGE ─────────────────────────────────── */
 college:[
   /* d=1 */
-  {q:"Quel philosophe a écrit « Le Contrat social » ?",e:"📜",a:["Jean-Jacques Rousseau","Montesquieu","Voltaire","John Locke"],d:1},
-  {q:"En quelle année Einstein a-t-il publié sa théorie de la relativité générale ?",e:"⚛️",a:["1915","1905","1920","1910"],d:1},
-  {q:"Quel est le nom du détroit qui sépare l'Espagne du Maroc ?",e:"🌊",a:["Le détroit de Gibraltar","Le détroit de Sicile","Le Bosphore","Le détroit d'Ormuz"],d:1},
+  {q:"Qui a écrit « Les Misérables » ?",             e:"📖",a:["Victor Hugo","Émile Zola","Gustave Flaubert","Stendhal"],d:1},
+  {q:"Qui a peint « La Joconde » ?",                 e:"🎨",a:["Léonard de Vinci","Michel-Ange","Raphaël","Botticelli"],d:1},
+  {q:"Jean Cocteau, l'artiste dont notre école porte le nom, était connu comme…",e:"🎭",a:["Poète, cinéaste et dessinateur","Musicien de jazz","Sportif olympique","Scientifique"],d:1},
   {q:"Qui a écrit « 1984 » ?",                       e:"📖",a:["George Orwell","Aldous Huxley","Ray Bradbury","Philip K. Dick"],d:1},
-  {q:"Quel est le symbole chimique du potassium ?",   e:"⚗️",a:["K","Po","Pt","Pk"],d:1},
   {q:"Quelle est la plus grande religion du monde par nombre de fidèles ?",e:"🌍",a:["Le christianisme","L'islam","L'hindouisme","Le bouddhisme"],d:1},
-  {q:"En quelle année a eu lieu le massacre de la Saint-Barthélemy ?",e:"🗓️",a:["1572","1550","1600","1588"],d:1},
+  {q:"En quelle année a eu lieu la Révolution française ?",e:"🗓️",a:["1789","1750","1800","1815"],d:1},
+  {q:"Quel est le nom du détroit qui sépare l'Espagne du Maroc ?",e:"🌊",a:["Le détroit de Gibraltar","Le détroit de Sicile","Le Bosphore","Le détroit d'Ormuz"],d:1},
   {q:"Quel gaz représente environ 78 % de l'atmosphère terrestre ?",e:"💨",a:["L'azote","L'oxygène","Le dioxyde de carbone","L'argon"],d:1},
-  {q:"Quelle est la capitale de l'Indonésie ?",       e:"🇮🇩",a:["Jakarta","Kuala Lumpur","Bangkok","Manille"],d:1},
-  {q:"Quel est le nom de l'hormone produite par le pancréas ?",e:"💉",a:["L'insuline","L'adrénaline","La thyroxine","La dopamine"],d:1},
+  {q:"Qui est le maire de Bordeaux depuis 2026 ?",   e:"🏛️",a:["Thomas Cazenave","Pierre Hurmic","Alain Juppé","Jacques Chaban-Delmas"],d:1},
+  {q:"Sous quel nom romain Bordeaux était-elle connue dans l'Antiquité ?",e:"🏛️",a:["Burdigala","Lutetia","Vesontio","Avaricum"],d:1},
   /* d=2 */
   {q:"Qui a écrit « L'Étranger » ?",                 e:"📖",a:["Albert Camus","Jean-Paul Sartre","André Gide","Henri Michaux"],d:2},
   {q:"En quelle année a eu lieu la bataille de Bouvines (victoire de Philippe II) ?",e:"⚔️",a:["1214","1200","1215","1250"],d:2},
@@ -602,28 +630,34 @@ college:[
   {q:"Quel est le détroit qui sépare la Terre de Feu du continent antarctique ?",e:"🗺️",a:["Le passage de Drake","Le détroit de Magellan","Le détroit de Béring","Le canal de Panama"],d:4},
   {q:"Quelle est la particule élémentaire qui compose les protons et les neutrons ?",e:"⚛️",a:["Le quark","Le lepton","Le boson","L'électron"],d:4},
   /* Bordeaux */
-  {q:"Sous quel nom romain Bordeaux était-elle connue dans l'Antiquité ?",e:"🏛️",a:["Burdigala","Lutetia","Vesontio","Avaricum"],d:1},
-  {q:"Qui a été maire de Bordeaux pendant presque 50 ans (1947–1995) ?",e:"👑",a:["Jacques Chaban-Delmas","Alain Juppé","Pierre Hurmic","Montesquieu"],d:1},
+  {q:"Qui a été maire de Bordeaux pendant presque 50 ans (1947–1995) ?",e:"👑",a:["Jacques Chaban-Delmas","Alain Juppé","Pierre Hurmic","Montesquieu"],d:2},
   {q:"Quel philosophe des Lumières, président du parlement de Bordeaux et auteur de « L'Esprit des lois » ?",e:"📖",a:["Montesquieu","Voltaire","Rousseau","Diderot"],d:2},
   {q:"Michel de Montaigne, auteur des « Essais », a été maire de Bordeaux. Durant quelle période ?",e:"📖",a:["1581–1585","1620–1625","1715–1720","1830–1835"],d:3},
   {q:"Le Pont Jacques-Chaban-Delmas (2013) détient quel record en Europe ?",e:"🌉",a:["Le plus long pont levant","Le plus vieux pont","Le plus haut pont","Le seul pont flottant"],d:3},
   {q:"Quel cépage rouge est dominant dans les grands vins de la rive droite bordelaise (Saint-Émilion) ?",e:"🍷",a:["Le Merlot","Le Cabernet-Sauvignon","Le Pinot Noir","La Syrah"],d:3},
   {q:"Sous quel surnom poétique Bordeaux figure-t-elle dans son inscription UNESCO (2007) ?",e:"🌙",a:["Port de la Lune","La Belle Endormie","La Ville Rose","L'Endormie Girondine"],d:4},
+  /* Absurdes */
+  {q:"Quel est le petit-déjeuner idéal selon les professionnels de santé ?",e:"🍳",a:["Céréales, fruit et produit laitier","Tacos 3 viandes","Raclette","Tasty crousty"],d:1},
+  {q:"Qu'est-ce qui fait le plus de bruit ?",e:"🔊",a:["Une classe de collège en fin de journée","Un avion qui décolle","Un scooter qui démarre","Un camion de pompiers"],d:1},
+  {q:"Qu'est-ce qui va le plus vite ?",e:"🚀",a:["Un avion","Un train","Une voiture","Un parent sur son vélo cargo quand il est en retard le matin"],d:2},
+  {q:"Quel animal tue le plus d'humains chaque année dans le monde : le requin blanc, le crocodile du Nil, le lion ou le moustique ?",e:"🦟",a:["Le moustique","Le requin blanc","Le crocodile du Nil","Le lion"],d:2},
+  {q:"Qui a remporté le plus de Ballons d'Or dans l'histoire du football : Kylian Mbappé, Zinedine Zidane, Lionel Messi ou Céline Seguin ?",e:"🏆",a:["Lionel Messi","Kylian Mbappé","Zinedine Zidane","Céline Seguin"],d:2},
+  {q:"À quoi servent les copeaux dans la cour de récréation ?",e:"🪵",a:["À garder la cour plus fraîche","À boucher les toilettes","À ramener des souvenirs à la maison","À manger quand on a un petit creux"],d:2},
 ],
 
 /* ──────────────────── PARENTS ─────────────────────────────────── */
 parents:[
   /* d=1 */
-  {q:"Qui a peint « La Persistance de la mémoire » (les montres molles) ?",e:"🎨",a:["Salvador Dalí","René Magritte","Max Ernst","Joan Miró"],d:1},
-  {q:"En quelle année s'est terminée la guerre d'Algérie ?",e:"🗓️",a:["1962","1958","1965","1960"],d:1},
-  {q:"Quel compositeur a écrit « Le Boléro » ?",     e:"🎼",a:["Maurice Ravel","Claude Debussy","Hector Berlioz","Saint-Saëns"],d:1},
-  {q:"En quelle année le Mur de Berlin a-t-il été construit ?",e:"🧱",a:["1961","1949","1955","1968"],d:1},
-  {q:"Quel est l'auteur de « Cent ans de solitude » ?",e:"📖",a:["Gabriel García Márquez","Pablo Neruda","Mario Vargas Llosa","Jorge Luis Borges"],d:1},
-  {q:"En quelle année a été créé le World Wide Web ?",e:"🌐",a:["1991","1985","1995","2000"],d:1},
-  {q:"Qui a réalisé le film « 2001, l'Odyssée de l'espace » ?",e:"🎬",a:["Stanley Kubrick","Steven Spielberg","Ridley Scott","Alfred Hitchcock"],d:1},
+  {q:"Qui a peint « La Joconde » ?",                 e:"🎨",a:["Léonard de Vinci","Michel-Ange","Raphaël","Picasso"],d:1},
+  {q:"En quelle année a eu lieu la Révolution française ?",e:"🏰",a:["1789","1750","1800","1815"],d:1},
+  {q:"Quel compositeur a écrit « Le Boléro » ?",     e:"🎼",a:["Maurice Ravel","Claude Debussy","Beethoven","Mozart"],d:1},
+  {q:"Qui a écrit « Les Misérables » ?",             e:"📖",a:["Victor Hugo","Émile Zola","Gustave Flaubert","Stendhal"],d:1},
+  {q:"Quelle est la capitale de l'Espagne ?",        e:"🇪🇸",a:["Madrid","Barcelone","Séville","Valence"],d:1},
   {q:"En quelle année la Tour Eiffel a-t-elle été construite ?",e:"🗼",a:["1889","1900","1875","1920"],d:1},
-  {q:"Quel est le symbole chimique du mercure ?",    e:"⚗️",a:["Hg","Me","Mc","Mr"],d:1},
-  {q:"Quel est l'auteur de « La Nausée » ?",         e:"📖",a:["Jean-Paul Sartre","Albert Camus","Simone de Beauvoir","Michel Houellebecq"],d:1},
+  {q:"Qui est le maire de Bordeaux depuis 2026 ?",   e:"🏛️",a:["Thomas Cazenave","Pierre Hurmic","Alain Juppé","Jacques Chaban-Delmas"],d:1},
+  {q:"Quel président français a instauré la Ve République ?",e:"🇫🇷",a:["Charles de Gaulle","François Mitterrand","Georges Pompidou","Valéry Giscard d'Estaing"],d:1},
+  {q:"Quel est l'auteur de « Don Quichotte » ?",     e:"📖",a:["Miguel de Cervantès","Lope de Vega","García Lorca","Pablo Neruda"],d:1},
+  {q:"Quel gaz les plantes absorbent-elles pour faire la photosynthèse ?",e:"🌿",a:["Le CO₂","L'oxygène","L'azote","La vapeur d'eau"],d:1},
   /* d=2 */
   {q:"Quel est l'auteur de « Le Deuxième Sexe » ?",  e:"📖",a:["Simone de Beauvoir","Simone Veil","Marguerite Yourcenar","Colette"],d:2},
   {q:"En quelle année a été signé le traité de Maastricht ?",e:"🇪🇺",a:["1992","1985","1999","1957"],d:2},
@@ -669,6 +703,13 @@ parents:[
   {q:"Michel de Montaigne, auteur des « Essais », a été maire de Bordeaux. De 1581 à 1585. Quelle était sa particularité ?",e:"📖",a:["Il gérait la ville depuis son château sans y résider","Il n'écrivait que des lois","Il était payé en vin","Il réforma l'éducation bordelaise"],d:3},
   {q:"Quel cépage blanc principal entre dans la composition des grands Sauternes ?",e:"🍾",a:["Le Sémillon","Le Sauvignon Blanc","Le Chardonnay","Le Muscadelle"],d:4},
   {q:"Combien de ponts enjambent la Garonne dans la ville de Bordeaux (hors rocade) ?",e:"🌉",a:["4","2","6","3"],d:4},
+  /* Absurdes */
+  {q:"Quel est le petit-déjeuner idéal selon les professionnels de santé ?",e:"🍳",a:["Céréales, fruit et produit laitier","Tacos 3 viandes","Raclette","Tasty crousty"],d:1},
+  {q:"Qui dirige l'école Jean Cocteau de Bordeaux ?",e:"🏫",a:["Céline Seguin","Napoléon Bonaparte","Montesquieu","Céline Dion"],d:1},
+  {q:"Qu'est-ce qui va le plus vite ?",e:"🚀",a:["Un avion","Un train","Une voiture","Un parent sur son vélo cargo quand il est en retard le matin"],d:2},
+  {q:"Qu'est-ce qui fait le plus de bruit ?",e:"🔊",a:["Une classe de primaire en fin de journée","Un avion qui décolle","Un scooter qui démarre","Un camion de pompiers"],d:2},
+  {q:"Qui détient le record du monde du 100 m : Carl Lewis, Kylian Mbappé, Usain Bolt ou Céline Seguin ?",e:"💨",a:["Usain Bolt","Carl Lewis","Kylian Mbappé","Céline Seguin"],d:2},
+  {q:"À quoi servent les copeaux dans la cour de récréation ?",e:"🪵",a:["À garder la cour plus fraîche","À boucher les toilettes","À ramener des souvenirs à la maison","À manger quand on a un petit creux"],d:2},
 ],
 };
 
@@ -870,7 +911,14 @@ function answer(btn, isCorrect, correctText){
     document.getElementById('feedback-msg').textContent=`✗ Réponse : ${correctText}`;
   }
   document.getElementById('q-score').textContent=`Score : ${score}`;
-  document.getElementById('btn-next').style.display='inline-block';
+  const btnNext = document.getElementById('btn-next');
+  btnNext.textContent = isCorrect==='true' ? 'Suivant →' : 'Voir mon résultat →';
+  btnNext.style.display='inline-block';
+}
+
+function handleNext(){
+  if(answeredCorrect) nextQuestion();
+  else endGame();
 }
 
 function nextQuestion(){
