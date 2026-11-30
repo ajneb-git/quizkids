@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🎄 Quiz de Noël</title>
+<style>
+/* ── Variables ──────────────────────────────────────────────────────── */
+:root {
+  --bg:       #0d1b2a;
+  --bg2:      #162032;
+  --card:     #1e2d40;
+  --gold:     #f5c518;
+  --gold2:    #e8a800;
+  --red:      #e63946;
+  --green:    #2dc653;
+  --white:    #f0f4f8;
+  --muted:    #8ba4be;
+  --radius:   16px;
+  --shadow:   0 4px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Segoe UI',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--white);
+  display:flex; flex-direction:column;
+  overflow:hidden;
+}
+
+/* ── Snowflakes ─────────────────────────────────────────────────────── */
+#snow{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.flake{
+  position:absolute;top:-30px;
+  color:rgba(255,255,255,.8);
+  font-size:1.1em;
+  animation:fall linear infinite;
+  pointer-events:none;
+}
+@keyframes fall{
+  0%  {transform:translateY(0) rotate(0deg); opacity:.9}
+  100%{transform:translateY(110vh) rotate(720deg); opacity:0}
+}
+
+/* ── Screens ────────────────────────────────────────────────────────── */
+.screen{
+  position:fixed; inset:0;
+  display:flex; flex-direction:column; align-items:center;
+  overflow-y:auto; padding:16px 16px 24px;
+  z-index:1;
+  opacity:0; pointer-events:none; transition:opacity .22s;
+}
+.screen.active{opacity:1;pointer-events:all}
+
+/* ── Home ───────────────────────────────────────────────────────────── */
+#home .header{text-align:center;margin-bottom:20px;padding-top:8px}
+#home .header h1{font-size:2.2em;line-height:1.1;text-shadow:0 0 20px var(--gold)}
+#home .header p{color:var(--muted);margin-top:4px;font-size:.95em}
+
+.level-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:560px}
+.level-card{
+  background:var(--card);
+  border:2px solid transparent;
+  border-radius:var(--radius);
+  padding:16px 12px;
+  cursor:pointer;
+  display:flex; align-items:center; gap:12px;
+  transition:border-color .15s, transform .12s, box-shadow .15s;
+  box-shadow:var(--shadow);
+}
+.level-card:active{transform:scale(.96)}
+.level-card:hover{border-color:var(--gold);box-shadow:0 0 16px rgba(245,197,24,.25)}
+.level-card .ico{font-size:2em;flex-shrink:0}
+.level-card .info .name{font-weight:700;font-size:1em}
+.level-card .info .age{color:var(--muted);font-size:.78em;margin-top:2px}
+
+.btn-lb{
+  margin-top:16px;
+  background:transparent;border:2px solid var(--muted);
+  color:var(--muted);padding:10px 28px;border-radius:30px;
+  cursor:pointer;font-size:.9em;transition:border-color .15s,color .15s;
+}
+.btn-lb:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ── Name entry ─────────────────────────────────────────────────────── */
+#name-screen{justify-content:center;align-items:center;gap:20px}
+.name-box{
+  background:var(--card); border-radius:var(--radius);
+  padding:28px 24px; width:100%;max-width:420px;
+  box-shadow:var(--shadow); text-align:center;
+}
+.name-box h2{font-size:1.5em;margin-bottom:4px}
+.name-box .sub{color:var(--muted);font-size:.88em;margin-bottom:20px}
+.name-box input{
+  width:100%;padding:14px 16px;font-size:1.1em;
+  border-radius:10px;border:2px solid var(--card);
+  background:#0d1b2a;color:var(--white);outline:none;
+  transition:border-color .15s;
+}
+.name-box input:focus{border-color:var(--gold)}
+.name-box .prev-top{margin-top:16px;font-size:.82em;color:var(--muted);min-height:48px}
+.name-box .prev-top .row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #1e2d40}
+.name-box .prev-top .row:last-child{border-bottom:none}
+.name-box .prev-top .medal{margin-right:6px}
+.name-box .prev-top h4{color:var(--white);margin-bottom:8px}
+
+/* ── Buttons ────────────────────────────────────────────────────────── */
+.btn{
+  display:inline-block; padding:14px 28px;
+  border-radius:30px; border:none; cursor:pointer;
+  font-size:1em; font-weight:700;
+  transition:transform .1s, box-shadow .1s;
+}
+.btn:active{transform:scale(.96)}
+.btn-gold{background:var(--gold);color:#0d1b2a;box-shadow:0 2px 12px rgba(245,197,24,.4)}
+.btn-gold:hover{background:var(--gold2);box-shadow:0 4px 20px rgba(245,197,24,.5)}
+.btn-outline{background:transparent;border:2px solid var(--muted);color:var(--muted)}
+.btn-outline:hover{border-color:var(--white);color:var(--white)}
+.btn-green{background:var(--green);color:#fff;box-shadow:0 2px 12px rgba(45,198,83,.35)}
+.btn-red  {background:var(--red);  color:#fff;box-shadow:0 2px 12px rgba(230,57,70,.35)}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+
+/* ── Quiz screen ────────────────────────────────────────────────────── */
+#quiz{padding:12px 12px 20px}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:600px;margin-bottom:10px}
+.quiz-header .q-num{font-size:.85em;color:var(--muted)}
+.quiz-header .q-score{font-size:.85em;color:var(--gold);font-weight:700}
+
+.progress-bar{width:100%;max-width:600px;height:6px;background:#1e2d40;border-radius:4px;overflow:hidden;margin-bottom:16px}
+.progress-fill{height:100%;background:var(--gold);border-radius:4px;transition:width .4s ease}
+
+.q-emoji{text-align:center;font-size:3.5em;margin-bottom:6px;line-height:1.2}
+.q-text{
+  width:100%;max-width:600px;
+  background:var(--card);border-radius:var(--radius);
+  padding:18px 20px; font-size:1.1em; line-height:1.4;
+  text-align:center; margin-bottom:16px; box-shadow:var(--shadow);
+}
+.answers-grid{
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:10px; width:100%;max-width:600px;
+}
+.ans-btn{
+  background:var(--card); border:2px solid transparent;
+  border-radius:var(--radius); padding:14px 10px;
+  font-size:.95em; color:var(--white);
+  cursor:pointer; text-align:center; line-height:1.3;
+  transition:border-color .12s, background .15s, transform .1s;
+  box-shadow:var(--shadow);
+}
+.ans-btn:active:not(:disabled){transform:scale(.97)}
+.ans-btn:hover:not(:disabled){border-color:var(--gold)}
+.ans-btn.correct{background:#1a3a22;border-color:var(--green);color:var(--green)}
+.ans-btn.wrong  {background:#3a1a1a;border-color:var(--red);  color:var(--red)}
+.ans-btn:disabled{cursor:default}
+
+.feedback-row{
+  width:100%;max-width:600px; min-height:44px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin-top:4px;
+}
+.feedback-msg{font-size:.9em;font-weight:600}
+.btn-next{padding:10px 24px;font-size:.9em}
+
+/* ── Prize overlay ──────────────────────────────────────────────────── */
+#prize-overlay{
+  position:fixed;inset:0;z-index:10;
+  background:rgba(0,0,0,.85);backdrop-filter:blur(6px);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:16px;padding:24px;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+#prize-overlay.show{opacity:1;pointer-events:all}
+.prize-box{
+  background:var(--card);border-radius:24px;
+  border:3px solid var(--gold);
+  box-shadow:0 0 40px rgba(245,197,24,.35), var(--shadow);
+  padding:32px 28px;text-align:center;max-width:420px;width:100%;
+}
+.prize-box .big-emoji{font-size:4em;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.prize-box h2{font-size:1.6em;margin:12px 0 4px;color:var(--gold)}
+.prize-box p{color:var(--muted);font-size:.92em}
+.prize-label{
+  margin:16px 0;padding:12px 20px;
+  background:rgba(245,197,24,.1);border:2px dashed var(--gold);
+  border-radius:12px;font-size:1em;font-weight:700;color:var(--gold);
+}
+
+/* ── End screen ─────────────────────────────────────────────────────── */
+#end{justify-content:center;align-items:center;gap:16px}
+.end-box{
+  background:var(--card);border-radius:24px;
+  box-shadow:var(--shadow);padding:32px 24px;
+  text-align:center;width:100%;max-width:420px;
+}
+.end-box .big-score{font-size:4em;font-weight:900;color:var(--gold)}
+.end-box .score-sub{color:var(--muted);font-size:.9em;margin-bottom:16px}
+.end-box h2{font-size:1.4em;margin-bottom:4px}
+.stars-row{font-size:2em;letter-spacing:4px;margin:8px 0}
+.prize-won{
+  background:rgba(245,197,24,.1);border:2px solid var(--gold);
+  border-radius:12px;padding:12px 16px;margin:14px 0;
+  font-size:.95em;color:var(--gold);font-weight:700;
+}
+.no-prize{color:var(--muted);font-size:.85em;margin:8px 0}
+
+/* ── Leaderboard ────────────────────────────────────────────────────── */
+#leaderboard{padding:16px}
+#leaderboard h2{text-align:center;font-size:1.6em;margin-bottom:16px;color:var(--gold)}
+.lb-section{margin-bottom:20px}
+.lb-section h3{font-size:.9em;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.lb-row{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--card);border-radius:10px;padding:10px 14px;
+  margin-bottom:6px;
+}
+.lb-row .pos{width:28px;font-size:.85em;color:var(--muted)}
+.lb-row .pos.gold{color:#f5c518;font-size:1em}
+.lb-row .pos.silver{color:#b0b8c1;font-size:1em}
+.lb-row .pos.bronze{color:#cd7f32;font-size:1em}
+.lb-row .nm{flex:1;font-weight:600}
+.lb-row .sc{color:var(--gold);font-weight:700}
+.lb-empty{color:var(--muted);font-size:.85em;font-style:italic;padding:4px 0}
+
+/* ── Responsive ─────────────────────────────────────────────────────── */
+@media(max-width:420px){
+  .level-grid{grid-template-columns:1fr}
+  .answers-grid{grid-template-columns:1fr}
+  .prize-box h2{font-size:1.3em}
+}
+</style>
+</head>
+<body>
+
+<!-- Snowflakes container -->
+<div id="snow"></div>
+
+<!-- ═══════════════════ HOME ═════════════════════════════════════════ -->
+<div id="home" class="screen active">
+  <div class="header">
+    <h1>🎄 Quiz de Noël</h1>
+    <p>Choisis ton niveau et c'est parti !</p>
+  </div>
+  <div class="level-grid" id="level-grid"></div>
+  <button class="btn-lb" onclick="showLeaderboard()">📊 Voir le classement</button>
+</div>
+
+<!-- ═══════════════════ NAME ════════════════════════════════════════ -->
+<div id="name-screen" class="screen">
+  <div class="name-box">
+    <h2 id="name-level-title"></h2>
+    <p class="sub">Tape ton prénom pour commencer !</p>
+    <input id="name-input" type="text" placeholder="Prénom…" maxlength="20"
+      autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="prev-top" id="prev-top"></div>
+    <div class="btn-row" style="margin-top:20px">
+      <button class="btn btn-outline" onclick="goHome()">Retour</button>
+      <button class="btn btn-gold" onclick="startGame()">Jouer ! 🎅</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ QUIZ ════════════════════════════════════════ -->
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <span class="q-num" id="q-num"></span>
+    <span class="q-score" id="q-score"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  <div class="q-emoji" id="q-emoji"></div>
+  <div class="q-text" id="q-text"></div>
+  <div class="answers-grid" id="answers-grid"></div>
+  <div class="feedback-row">
+    <span class="feedback-msg" id="feedback-msg"></span>
+    <button class="btn btn-gold btn-next" id="btn-next" style="display:none" onclick="nextQuestion()">Suivant →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ PRIZE OVERLAY ═══════════════════════════════ -->
+<div id="prize-overlay">
+  <div class="prize-box">
+    <div class="big-emoji">🎁</div>
+    <h2>Cadeau débloqué !</h2>
+    <p id="prize-player-name"></p>
+    <div class="prize-label" id="prize-label-txt"></div>
+    <div class="btn-row">
+      <button class="btn btn-green" onclick="claimPrize()">🍬 Je réclame mon cadeau !</button>
+      <button class="btn btn-outline" onclick="continueAfterPrize()">🏆 Je continue pour le record !</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ END ══════════════════════════════════════════ -->
+<div id="end" class="screen">
+  <div class="end-box">
+    <div class="big-score" id="end-score"></div>
+    <div class="score-sub">questions réussies sur 25</div>
+    <div class="stars-row" id="end-stars"></div>
+    <h2 id="end-name"></h2>
+    <div id="end-prize"></div>
+    <div id="end-rank"></div>
+    <div class="btn-row" style="margin-top:20px">
+      <button class="btn btn-outline" onclick="showLeaderboard()">📊 Classement</button>
+      <button class="btn btn-gold" onclick="goHome()">Rejouer 🎄</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ LEADERBOARD ═════════════════════════════════ -->
+<div id="leaderboard" class="screen">
+  <h2>🏆 Classement du jour</h2>
+  <div id="lb-content" style="width:100%;max-width:560px"></div>
+  <button class="btn btn-outline" style="margin-top:8px" onclick="goHome()">← Retour</button>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   CONFIG
+══════════════════════════════════════════════════════════════════ */
+const PRIZE_LABEL = "1 bonbon 🍬";  // ← modifiable facilement
+
+const LEVELS = [
+  { id:'maternelle', label:'Maternelle',  emoji:'⭐', age:'PS · MS · GS', threshold:7 },
+  { id:'cp-ce1',     label:'CP — CE1',    emoji:'📚', age:'6 – 8 ans',    threshold:10 },
+  { id:'ce2-cm1',    label:'CE2 — CM1',   emoji:'🎒', age:'8 – 10 ans',   threshold:12 },
+  { id:'cm2',        label:'CM2',         emoji:'🎓', age:'10 – 11 ans',  threshold:14 },
+  { id:'college',    label:'Collège',     emoji:'📖', age:'11 – 15 ans',  threshold:16 },
+  { id:'parents',    label:'Parents',     emoji:'🏆', age:'Adultes',      threshold:16 },
+];
+
+/* ══════════════════════════════════════════════════════════════════
+   QUESTIONS
+   Format : { q:"texte", e:"emoji", a:["correcte","wrong1","wrong2","wrong3"], d:1-4 }
+   a[0] est toujours la bonne réponse — les choix sont mélangés à l'affichage
+══════════════════════════════════════════════════════════════════ */
+const QUESTIONS = {
+
+/* ──────────────────── MATERNELLE ──────────────────────────────── */
+maternelle:[
+  /* d=1 */
+  {q:"De quelle couleur est le Père Noël ?",         e:"🎅",a:["Rouge","Bleu","Vert","Violet"],d:1},
+  {q:"Quel animal fait « meuh » ?",                  e:"🐄",a:["La vache","Le chien","Le chat","Le cochon"],d:1},
+  {q:"Combien de doigts as-tu sur une main ?",       e:"🖐️",a:["5","3","10","2"],d:1},
+  {q:"De quelle couleur est l'herbe ?",              e:"🌿",a:["Verte","Bleue","Rouge","Jaune"],d:1},
+  {q:"Quel animal a une très longue trompe ?",       e:"🐘",a:["L'éléphant","Le lion","Le singe","La girafe"],d:1},
+  {q:"Quelle forme a un ballon ?",                   e:"⚽",a:["Ronde","Carrée","Triangulaire","En étoile"],d:1},
+  {q:"De quelle couleur est une banane mûre ?",      e:"🍌",a:["Jaune","Verte","Rouge","Orange"],d:1},
+  {q:"Quel animal pond des œufs ?",                  e:"🥚",a:["La poule","Le lapin","Le chien","La vache"],d:1},
+  {q:"Quel animal a des rayures noires et blanches ?",e:"🦓",a:["Le zèbre","Le tigre","La vache","Le panda"],d:1},
+  {q:"De quelle couleur est le ciel quand il fait beau ?",e:"☀️",a:["Bleu","Rouge","Vert","Jaune"],d:1},
+  /* d=2 */
+  {q:"Qui apporte les cadeaux le soir de Noël ?",    e:"🎁",a:["Le Père Noël","La fée","La sorcière","La cigogne"],d:2},
+  {q:"Combien font 2 + 2 ?",                         e:"🔢",a:["4","3","5","6"],d:2},
+  {q:"Comment s'appelle la petite fille à la cape rouge ?",e:"🧣",a:["Le Petit Chaperon Rouge","Cendrillon","Blanche-Neige","Alice"],d:2},
+  {q:"Dans quelle saison tombe la neige ?",          e:"❄️",a:["En hiver","En été","Au printemps","En automne"],d:2},
+  {q:"Quel légume les lapins adorent-ils ?",         e:"🥕",a:["La carotte","La tomate","Le brocoli","L'ail"],d:2},
+  {q:"Comment s'appelle le bonhomme de neige de La Reine des Neiges ?",e:"⛄",a:["Olaf","Sven","Hans","Kristoff"],d:2},
+  {q:"Quel insecte produit du miel ?",               e:"🍯",a:["L'abeille","La guêpe","La fourmi","Le papillon"],d:2},
+  {q:"Quel animal est le plus grand du monde ?",     e:"🐋",a:["La baleine","L'éléphant","La girafe","Le lion"],d:2},
+  {q:"Dans quel film y a-t-il 7 nains ?",            e:"🍎",a:["Blanche-Neige","Cendrillon","La Belle au Bois Dormant","La Petite Sirène"],d:2},
+  {q:"Combien y a-t-il de jours dans une semaine ?", e:"📅",a:["7","5","10","6"],d:2},
+  /* d=3 */
+  {q:"Combien font 3 + 4 ?",                         e:"🔢",a:["7","6","8","5"],d:3},
+  {q:"Qui est l'héroïne de La Petite Sirène ?",      e:"🧜",a:["Ariel","Belle","Cendrillon","Raiponce"],d:3},
+  {q:"Quel animal est le roi des animaux ?",         e:"🦁",a:["Le lion","Le tigre","L'éléphant","Le gorille"],d:3},
+  {q:"Dans quel pays habite le Père Noël ?",         e:"🌍",a:["En Finlande","En France","Au Pôle Sud","En Espagne"],d:3},
+  {q:"Comment s'appelle la princesse aux cheveux très longs ?",e:"💇",a:["Raiponce","Cendrillon","Blanche-Neige","Mulan"],d:3},
+  {q:"Comment s'appelle le petit garçon qui ne voulait pas grandir ?",e:"🧚",a:["Peter Pan","Pinocchio","Le Petit Prince","Némo"],d:3},
+  {q:"Dans quel film les jouets s'animent-ils ?",    e:"🧸",a:["Toy Story","Cars","Shrek","La Reine des Neiges"],d:3},
+  {q:"Combien font 10 − 3 ?",                        e:"🔢",a:["7","6","8","5"],d:3},
+  {q:"Quel super-héros porte un costume d'araignée ?",e:"🕷️",a:["Spider-Man","Batman","Superman","Hulk"],d:3},
+  {q:"Quel animal donne du lait que l'on boit ?",    e:"🥛",a:["La vache","La chèvre","La brebis","Toutes ces réponses"],d:3},
+  /* d=4 */
+  {q:"Quel est le premier mois de l'année ?",        e:"📆",a:["Janvier","Mars","Septembre","Décembre"],d:4},
+  {q:"Dans quel pays habite le panda géant ?",       e:"🐼",a:["En Chine","Au Japon","En Inde","En Australie"],d:4},
+  {q:"Combien font 5 × 2 ?",                         e:"🔢",a:["10","8","12","7"],d:4},
+  {q:"Comment s'appelle la planète sur laquelle nous habitons ?",e:"🌍",a:["La Terre","Mars","Vénus","Saturne"],d:4},
+  {q:"Combien de pattes a une araignée ?",           e:"🕷️",a:["8","6","4","10"],d:4},
+  {q:"Quel outil mesure la température ?",           e:"🌡️",a:["Un thermomètre","Une règle","Une balance","Un compas"],d:4},
+  {q:"Quel animal court le plus vite sur Terre ?",   e:"🐆",a:["Le guépard","Le lion","Le cheval","L'autruche"],d:4},
+  {q:"Combien font 6 + 7 ?",                         e:"🔢",a:["13","11","14","12"],d:4},
+  {q:"Quel mois est le mois de Noël ?",              e:"🎄",a:["Décembre","Novembre","Janvier","Octobre"],d:4},
+  {q:"Comment s'appelle le petit poisson perdu dans le film de Disney ?",e:"🐠",a:["Némo","Flipper","Dory","Timon"],d:4},
+],
+
+/* ──────────────────── CP — CE1 ────────────────────────────────── */
+'cp-ce1':[
+  /* d=1 */
+  {q:"Quelle est la capitale de la France ?",        e:"🗼",a:["Paris","Lyon","Marseille","Bordeaux"],d:1},
+  {q:"Combien font 5 × 2 ?",                         e:"🔢",a:["10","8","12","15"],d:1},
+  {q:"Quel oiseau ne sait pas voler mais nage très bien ?",e:"🐧",a:["Le pingouin","La mouette","Le perroquet","Le canari"],d:1},
+  {q:"Comment s'appelle le héros principal de Harry Potter ?",e:"⚡",a:["Harry Potter","Ron Weasley","Hermione","Drago Malefoy"],d:1},
+  {q:"Combien y a-t-il de mois dans une année ?",    e:"📅",a:["12","10","11","13"],d:1},
+  {q:"De quelle couleur est le drapeau français ?",  e:"🇫🇷",a:["Bleu, blanc, rouge","Rouge, blanc, bleu","Bleu, rouge, blanc","Vert, blanc, rouge"],d:1},
+  {q:"Quel animal est le symbole de la France ?",    e:"🐓",a:["Le coq","Le lion","L'aigle","La poule"],d:1},
+  {q:"Combien font 15 − 8 ?",                        e:"🔢",a:["7","6","8","9"],d:1},
+  {q:"Quel est le plus grand mammifère du monde ?",  e:"🐋",a:["La baleine bleue","L'éléphant","Le requin baleine","La girafe"],d:1},
+  {q:"Quel est le nombre de jours dans une année normale ?",e:"📆",a:["365","360","350","366"],d:1},
+  /* d=2 */
+  {q:"Comment s'appelle le héros gaulois qui résiste aux Romains ?",e:"⚔️",a:["Astérix","Obélix","Abraracourcix","Idéfix"],d:2},
+  {q:"Quel fleuve traverse Paris ?",                 e:"🌊",a:["La Seine","La Loire","Le Rhône","La Garonne"],d:2},
+  {q:"Combien font 7 × 8 ?",                         e:"🔢",a:["56","54","48","63"],d:2},
+  {q:"Quel est le plus grand océan du monde ?",      e:"🌊",a:["L'océan Pacifique","L'océan Atlantique","L'océan Indien","L'océan Arctique"],d:2},
+  {q:"Quelle planète est connue pour ses anneaux ?", e:"🪐",a:["Saturne","Jupiter","Mars","Uranus"],d:2},
+  {q:"Comment s'appelle l'auteur des fables « Le Corbeau et le Renard » ?",e:"📖",a:["Jean de La Fontaine","Victor Hugo","Molière","Voltaire"],d:2},
+  {q:"Quelle est la langue parlée au Brésil ?",      e:"🌍",a:["Le portugais","L'espagnol","L'anglais","Le brésilien"],d:2},
+  {q:"Combien font 48 ÷ 6 ?",                        e:"🔢",a:["8","7","9","6"],d:2},
+  {q:"Dans quelle ville se trouve la Tour Eiffel ?", e:"🗼",a:["Paris","Londres","Rome","Madrid"],d:2},
+  {q:"Quel est le symbole de la paix ?",             e:"🕊️",a:["La colombe","L'aigle","Le lion","Le phénix"],d:2},
+  /* d=3 */
+  {q:"Quelle est la capitale de l'Espagne ?",        e:"🇪🇸",a:["Madrid","Barcelone","Séville","Valence"],d:3},
+  {q:"Qui a peint la Joconde ?",                     e:"🎨",a:["Léonard de Vinci","Michel-Ange","Raphaël","Picasso"],d:3},
+  {q:"Combien de continents y a-t-il sur Terre ?",   e:"🌍",a:["7","5","6","8"],d:3},
+  {q:"Quel est le nom du premier homme qui a marché sur la Lune ?",e:"🚀",a:["Neil Armstrong","Buzz Aldrin","Youri Gagarine","John Glenn"],d:3},
+  {q:"Quelle est la plus haute montagne du monde ?", e:"⛰️",a:["L'Everest","Le Mont Blanc","Le Kilimandjaro","L'Aconcagua"],d:3},
+  {q:"Combien de planètes y a-t-il dans notre système solaire ?",e:"🌌",a:["8","9","7","10"],d:3},
+  {q:"Quelle est la formule chimique de l'eau ?",    e:"💧",a:["H₂O","CO₂","O₂","H₂SO₄"],d:3},
+  {q:"Quel est le plus grand pays du monde ?",       e:"🌏",a:["La Russie","Le Canada","La Chine","Les États-Unis"],d:3},
+  {q:"Quel est le plus long fleuve du monde ?",      e:"🌊",a:["Le Nil","L'Amazone","Le Yangtsé","Le Mississippi"],d:3},
+  {q:"Quelle est la capitale de l'Italie ?",         e:"🇮🇹",a:["Rome","Milan","Venise","Florence"],d:3},
+  /* d=4 */
+  {q:"En quelle année a eu lieu la Révolution française ?",e:"🗓️",a:["1789","1750","1800","1715"],d:4},
+  {q:"Quelle est la capitale de l'Australie ?",      e:"🇦🇺",a:["Canberra","Sydney","Melbourne","Perth"],d:4},
+  {q:"Comment s'appelle l'organe qui pompe le sang ?",e:"❤️",a:["Le cœur","Le poumon","Le rein","Le foie"],d:4},
+  {q:"Dans quel pays se trouve la Grande Muraille ?",e:"🧱",a:["En Chine","En Inde","Au Japon","En Corée"],d:4},
+  {q:"Comment s'appelle la femme qui a découvert le radium ?",e:"🔬",a:["Marie Curie","Florence Nightingale","Simone Veil","Rosalind Franklin"],d:4},
+  {q:"Quelle est la monnaie utilisée au Japon ?",    e:"💴",a:["Le yen","Le yuan","Le won","Le ringgit"],d:4},
+  {q:"Quel est le nom du premier homme à avoir été dans l'espace ?",e:"🚀",a:["Youri Gagarine","Neil Armstrong","Buzz Aldrin","John Glenn"],d:4},
+  {q:"Quel est le plus grand désert chaud du monde ?",e:"🏜️",a:["Le Sahara","L'Arabie","Le Kalahari","Le Gobi"],d:4},
+  {q:"Quelle est la capitale de l'Allemagne ?",      e:"🇩🇪",a:["Berlin","Munich","Hambourg","Francfort"],d:4},
+  {q:"Combien font 2/3 + 1/3 ?",                     e:"🔢",a:["1","2/3","1/3","3/3"],d:4},
+],
+
+/* ──────────────────── CE2 — CM1 ───────────────────────────────── */
+'ce2-cm1':[
+  /* d=1 */
+  {q:"Qui a écrit « Le Petit Prince » ?",            e:"📖",a:["Antoine de Saint-Exupéry","Jules Verne","Victor Hugo","Marcel Pagnol"],d:1},
+  {q:"Quel est le premier homme à avoir été dans l'espace ?",e:"🚀",a:["Youri Gagarine","Neil Armstrong","Buzz Aldrin","John Glenn"],d:1},
+  {q:"Quelle est la formule de l'eau ?",             e:"💧",a:["H₂O","CO₂","O₂","HCl"],d:1},
+  {q:"Quel est le plus petit pays du monde ?",       e:"🌍",a:["Le Vatican","Monaco","Saint-Marin","Liechtenstein"],d:1},
+  {q:"Comment s'appelle le roi de France qui a construit Versailles ?",e:"👑",a:["Louis XIV","Louis XVI","François Ier","Napoléon"],d:1},
+  {q:"Quelle est la capitale du Japon ?",            e:"🇯🇵",a:["Tokyo","Osaka","Kyoto","Hiroshima"],d:1},
+  {q:"En quelle année Christophe Colomb a-t-il découvert l'Amérique ?",e:"⛵",a:["1492","1500","1450","1517"],d:1},
+  {q:"Quelle est la planète la plus grande du système solaire ?",e:"🪐",a:["Jupiter","Saturne","Uranus","Neptune"],d:1},
+  {q:"Combien d'os y a-t-il dans le corps humain adulte ?",e:"🦴",a:["206","150","350","100"],d:1},
+  {q:"Quel est le plus grand désert chaud du monde ?",e:"🏜️",a:["Le Sahara","L'Arabie","Le Kalahari","Le Gobi"],d:1},
+  /* d=2 */
+  {q:"Qui a peint le plafond de la Chapelle Sixtine ?",e:"🎨",a:["Michel-Ange","Léonard de Vinci","Raphaël","Botticelli"],d:2},
+  {q:"Quel est le symbole chimique de l'or ?",       e:"✨",a:["Au","Or","Go","Ag"],d:2},
+  {q:"Quelle planète est surnommée « la planète rouge » ?",e:"🔴",a:["Mars","Vénus","Jupiter","Mercure"],d:2},
+  {q:"Comment s'appelle l'organe qui filtre le sang et produit l'urine ?",e:"🫘",a:["Le rein","Le foie","Le poumon","Le pancréas"],d:2},
+  {q:"Combien de pays composent l'Union européenne ?",e:"🇪🇺",a:["27","25","30","28"],d:2},
+  {q:"En quelle année a eu lieu la première marche sur la Lune ?",e:"🌕",a:["1969","1961","1972","1965"],d:2},
+  {q:"Qui a inventé le téléphone ?",                 e:"📞",a:["Alexander Graham Bell","Thomas Edison","Nikola Tesla","Samuel Morse"],d:2},
+  {q:"Quelle est la capitale de l'Égypte ?",         e:"🇪🇬",a:["Le Caire","Alexandrie","Louxor","Assouan"],d:2},
+  {q:"En quelle année a commencé la Première Guerre mondiale ?",e:"🗓️",a:["1914","1918","1939","1900"],d:2},
+  {q:"Quel est le plus profond lac du monde ?",      e:"🌊",a:["Le Baïkal","Le Tanganyika","Le Michigan","Le Titicaca"],d:2},
+  /* d=3 */
+  {q:"Quelle est la capitale de la Russie ?",        e:"🇷🇺",a:["Moscou","Saint-Pétersbourg","Kiev","Minsk"],d:3},
+  {q:"En quelle année s'est terminée la Seconde Guerre mondiale ?",e:"🗓️",a:["1945","1944","1946","1918"],d:3},
+  {q:"Qui a peint « La Nuit étoilée » ?",            e:"🌃",a:["Vincent van Gogh","Claude Monet","Pablo Picasso","Paul Gauguin"],d:3},
+  {q:"Quelle est la formule d'Einstein sur l'énergie ?",e:"⚛️",a:["E = mc²","F = ma","V = IR","P = mv"],d:3},
+  {q:"Quel est le nom du premier satellite artificiel lancé dans l'espace ?",e:"🛰️",a:["Spoutnik 1","Explorer 1","Vostok 1","Luna 1"],d:3},
+  {q:"En quelle année a été prise la Bastille ?",    e:"🏰",a:["1789","1793","1776","1848"],d:3},
+  {q:"Comment s'appelle le phénomène par lequel les plantes produisent leur nourriture ?",e:"🌿",a:["La photosynthèse","La respiration","La fermentation","La digestion"],d:3},
+  {q:"Quel est le théorème qui dit que le carré de l'hypoténuse est égal à la somme des carrés des deux autres côtés ?",e:"📐",a:["Le théorème de Pythagore","Le théorème de Thalès","Le théorème d'Euclide","Le théorème de Fermat"],d:3},
+  {q:"En quelle année a eu lieu la chute du mur de Berlin ?",e:"🧱",a:["1989","1991","1985","1979"],d:3},
+  {q:"Quel est le plus long fleuve d'Europe ?",      e:"🌊",a:["La Volga","Le Danube","Le Rhin","Le Nil"],d:3},
+  /* d=4 */
+  {q:"En quelle année la France a-t-elle gagné la Coupe du Monde de football ?",e:"⚽",a:["1998","2002","1990","2006"],d:4},
+  {q:"Qui a théorisé l'évolution des espèces ?",     e:"🔬",a:["Charles Darwin","Jean-Baptiste de Lamarck","Gregor Mendel","Louis Pasteur"],d:4},
+  {q:"Quel est le symbole chimique du fer ?",        e:"⚙️",a:["Fe","Fi","Fr","Ir"],d:4},
+  {q:"Comment s'appelle le phénomène naturel qui provoque des tremblements de terre ?",e:"🌋",a:["La tectonique des plaques","Le volcanisme","L'érosion","La subduction"],d:4},
+  {q:"Quelle est la langue la plus parlée dans le monde (en locuteurs natifs) ?",e:"🌍",a:["Le mandarin","L'anglais","L'espagnol","L'hindi"],d:4},
+  {q:"Quel président français a instauré la Ve République ?",e:"🇫🇷",a:["Charles de Gaulle","Georges Pompidou","Vincent Auriol","François Mitterrand"],d:4},
+  {q:"Quelle est la distance approximative de la Terre au Soleil ?",e:"☀️",a:["150 millions de km","100 millions de km","300 millions de km","50 millions de km"],d:4},
+  {q:"Quel est le nombre de chromosomes dans une cellule humaine ?",e:"🧬",a:["46","23","48","36"],d:4},
+  {q:"Qui a écrit « Les Misérables » ?",             e:"📚",a:["Victor Hugo","Émile Zola","Gustave Flaubert","Stendhal"],d:4},
+  {q:"Quelle est la formule de Newton pour la force ?",e:"⚙️",a:["F = m × a","F = m × v","F = m × g","F = p × v"],d:4},
+],
+
+/* ──────────────────── CM2 ─────────────────────────────────────── */
+cm2:[
+  /* d=1 */
+  {q:"Quelle est la capitale de la Chine ?",         e:"🇨🇳",a:["Pékin","Shanghai","Hong Kong","Canton"],d:1},
+  {q:"En quelle année Napoléon a-t-il été couronné empereur ?",e:"👑",a:["1804","1799","1812","1815"],d:1},
+  {q:"Qui a écrit « Les Misérables » ?",             e:"📖",a:["Victor Hugo","Émile Zola","Gustave Flaubert","Stendhal"],d:1},
+  {q:"Quelle est la capitale du Canada ?",           e:"🇨🇦",a:["Ottawa","Toronto","Montréal","Vancouver"],d:1},
+  {q:"Quel est le nombre π (pi) arrondi à deux décimales ?",e:"📐",a:["3,14","3,16","3,12","3,18"],d:1},
+  {q:"Quelle est la date de la prise de la Bastille ?",e:"🏰",a:["14 juillet 1789","4 août 1789","14 juillet 1793","1er janvier 1800"],d:1},
+  {q:"Quel compositeur était sourd en composant sa 9e symphonie ?",e:"🎼",a:["Beethoven","Mozart","Schubert","Bach"],d:1},
+  {q:"Qui a peint « La Joconde » ?",                 e:"🎨",a:["Léonard de Vinci","Michel-Ange","Raphaël","Botticelli"],d:1},
+  {q:"Quelle est la formule chimique du sel de cuisine ?",e:"🧂",a:["NaCl","H₂O","CO₂","HCl"],d:1},
+  {q:"En quelle année a eu lieu la Révolution russe ?",e:"🗓️",a:["1917","1905","1920","1914"],d:1},
+  /* d=2 */
+  {q:"Comment s'appelle la bande dessinée belge dont le héros voyage avec son chien Milou ?",e:"🔍",a:["Tintin","Astérix","Lucky Luke","Blake et Mortimer"],d:2},
+  {q:"Quel est le symbole chimique du sodium ?",     e:"⚗️",a:["Na","So","Sd","Sm"],d:2},
+  {q:"Qui a écrit « L'Odyssée » ?",                  e:"📖",a:["Homère","Virgile","Sophocle","Aristophane"],d:2},
+  {q:"En quelle année a eu lieu la bataille de Waterloo ?",e:"⚔️",a:["1815","1813","1812","1810"],d:2},
+  {q:"Quelle est la plus haute montagne d'Afrique ?",e:"⛰️",a:["Le Kilimandjaro","L'Atlas","Le Kenya","Le Ruwenzori"],d:2},
+  {q:"Quel est le nom du roman de Jules Verne sur un voyage au fond de la mer ?",e:"🌊",a:["Vingt mille lieues sous les mers","Voyage au centre de la Terre","L'Île mystérieuse","Michel Strogoff"],d:2},
+  {q:"Quelle est la monnaie du Royaume-Uni ?",       e:"💷",a:["La livre sterling","L'euro","Le dollar","Le franc"],d:2},
+  {q:"Quel est le plus grand lac du monde ?",        e:"🌊",a:["La mer Caspienne","Le lac Supérieur","Le lac Baïkal","Le lac Victoria"],d:2},
+  {q:"Quelle est la capitale du Mexique ?",          e:"🇲🇽",a:["Mexico","Guadalajara","Monterrey","Puebla"],d:2},
+  {q:"Qui a composé « La Flûte enchantée » ?",       e:"🎼",a:["Mozart","Beethoven","Schubert","Bach"],d:2},
+  /* d=3 */
+  {q:"Quelle est la capitale de l'Iran ?",           e:"🇮🇷",a:["Téhéran","Bagdad","Kaboul","Ankara"],d:3},
+  {q:"Quel est le symbole chimique du potassium ?",  e:"⚗️",a:["K","Po","Pt","Pk"],d:3},
+  {q:"En quelle année a été fondée l'ONU ?",         e:"🌍",a:["1945","1919","1949","1960"],d:3},
+  {q:"Comment s'appelle le phénomène par lequel une étoile explose ?",e:"💥",a:["Une supernova","Un trou noir","Une naine blanche","Une nébuleuse"],d:3},
+  {q:"Quel est le nombre de chromosomes dans une cellule reproducrice humaine ?",e:"🧬",a:["23","46","24","22"],d:3},
+  {q:"En quelle année a eu lieu la bataille d'Hastings ?",e:"⚔️",a:["1066","1095","1200","1050"],d:3},
+  {q:"Quel est le gaz qui représente environ 78 % de l'atmosphère ?",e:"💨",a:["L'azote","L'oxygène","Le dioxyde de carbone","L'argon"],d:3},
+  {q:"Quel philosophe a dit « Je pense, donc je suis » ?",e:"🤔",a:["René Descartes","Blaise Pascal","Voltaire","Rousseau"],d:3},
+  {q:"Quelle est la capitale de l'Ukraine ?",        e:"🇺🇦",a:["Kyiv","Lviv","Kharkiv","Odessa"],d:3},
+  {q:"Qui a peint « Les Tournesols » ?",             e:"🌻",a:["Vincent van Gogh","Claude Monet","Paul Gauguin","Henri Matisse"],d:3},
+  /* d=4 */
+  {q:"Quel est le nombre d'éléments dans le tableau périodique ?",e:"⚗️",a:["118","112","92","103"],d:4},
+  {q:"Quel est l'auteur de « Don Quichotte » ?",     e:"📖",a:["Miguel de Cervantès","Lope de Vega","García Lorca","Pablo Neruda"],d:4},
+  {q:"Quel est le premier antibiotique découvert ?", e:"💊",a:["La pénicilline","La streptomycine","L'ampicilline","La tétracycline"],d:4},
+  {q:"En quelle année a été rédigée la Déclaration des droits de l'homme ?",e:"📜",a:["1789","1793","1776","1848"],d:4},
+  {q:"Quelle est la formule moléculaire du glucose ?",e:"🍬",a:["C₆H₁₂O₆","C₁₂H₂₂O₁₁","C₂H₅OH","CH₄O"],d:4},
+  {q:"Comment s'appelle la protéine qui transporte l'oxygène dans le sang ?",e:"🩸",a:["L'hémoglobine","L'albumine","La myoglobine","La fibrine"],d:4},
+  {q:"Quelle est la somme des angles intérieurs d'un pentagone ?",e:"📐",a:["540°","360°","720°","180°"],d:4},
+  {q:"Quel philosophe a écrit « Ainsi parlait Zarathoustra » ?",e:"📚",a:["Friedrich Nietzsche","Arthur Schopenhauer","Karl Marx","Sigmund Freud"],d:4},
+  {q:"En quelle année a eu lieu la signature de la Magna Carta ?",e:"📜",a:["1215","1066","1300","1189"],d:4},
+  {q:"Comment s'appelle le mouvement artistique de Picasso et Braque ?",e:"🎨",a:["Le cubisme","Le surréalisme","L'impressionnisme","Le fauvisme"],d:4},
+],
+
+/* ──────────────────── COLLÈGE ─────────────────────────────────── */
+college:[
+  /* d=1 */
+  {q:"Quel philosophe a écrit « Le Contrat social » ?",e:"📜",a:["Jean-Jacques Rousseau","Montesquieu","Voltaire","John Locke"],d:1},
+  {q:"En quelle année Einstein a-t-il publié sa théorie de la relativité générale ?",e:"⚛️",a:["1915","1905","1920","1910"],d:1},
+  {q:"Quel est le nom du détroit qui sépare l'Espagne du Maroc ?",e:"🌊",a:["Le détroit de Gibraltar","Le détroit de Sicile","Le Bosphore","Le détroit d'Ormuz"],d:1},
+  {q:"Qui a écrit « 1984 » ?",                       e:"📖",a:["George Orwell","Aldous Huxley","Ray Bradbury","Philip K. Dick"],d:1},
+  {q:"Quel est le symbole chimique du potassium ?",   e:"⚗️",a:["K","Po","Pt","Pk"],d:1},
+  {q:"Quelle est la plus grande religion du monde par nombre de fidèles ?",e:"🌍",a:["Le christianisme","L'islam","L'hindouisme","Le bouddhisme"],d:1},
+  {q:"En quelle année a eu lieu le massacre de la Saint-Barthélemy ?",e:"🗓️",a:["1572","1550","1600","1588"],d:1},
+  {q:"Quel gaz représente environ 78 % de l'atmosphère terrestre ?",e:"💨",a:["L'azote","L'oxygène","Le dioxyde de carbone","L'argon"],d:1},
+  {q:"Quelle est la capitale de l'Indonésie ?",       e:"🇮🇩",a:["Jakarta","Kuala Lumpur","Bangkok","Manille"],d:1},
+  {q:"Quel est le nom de l'hormone produite par le pancréas ?",e:"💉",a:["L'insuline","L'adrénaline","La thyroxine","La dopamine"],d:1},
+  /* d=2 */
+  {q:"Qui a écrit « L'Étranger » ?",                 e:"📖",a:["Albert Camus","Jean-Paul Sartre","André Gide","Henri Michaux"],d:2},
+  {q:"En quelle année a eu lieu la bataille de Bouvines (victoire de Philippe II) ?",e:"⚔️",a:["1214","1200","1215","1250"],d:2},
+  {q:"Quel est le premier satellite artificiel lancé dans l'espace ?",e:"🛰️",a:["Spoutnik 1","Explorer 1","Vostok 1","Luna 1"],d:2},
+  {q:"Quel est le nombre d'éléments dans le tableau périodique ?",e:"⚗️",a:["118","112","92","103"],d:2},
+  {q:"Quelle est la loi qui dit que la pression et le volume d'un gaz sont inversement proportionnels ?",e:"⚗️",a:["La loi de Boyle-Mariotte","La loi de Gay-Lussac","La loi de Charles","La loi d'Avogadro"],d:2},
+  {q:"Quel est l'auteur de « Don Quichotte » ?",     e:"📖",a:["Miguel de Cervantès","Lope de Vega","García Lorca","Pablo Neruda"],d:2},
+  {q:"Quelle est la distance d'une année-lumière ?", e:"🌌",a:["Environ 9 460 milliards de km","1 million de km","1 milliard de km","10 000 milliards de km"],d:2},
+  {q:"Quel est le premier antibiotique découvert ?", e:"💊",a:["La pénicilline","La streptomycine","L'ampicilline","La tétracycline"],d:2},
+  {q:"Quel philosophe a dit « L'enfer, c'est les autres » ?",e:"🤔",a:["Jean-Paul Sartre","Albert Camus","Simone de Beauvoir","André Gide"],d:2},
+  {q:"Quel est le mouvement littéraire du XVIIe siècle qui valorise la raison ?",e:"📚",a:["Le classicisme","Le romantisme","Le réalisme","Le baroque"],d:2},
+  /* d=3 */
+  {q:"Qui a écrit « Ainsi parlait Zarathoustra » ?", e:"📖",a:["Friedrich Nietzsche","Arthur Schopenhauer","Karl Marx","Sigmund Freud"],d:3},
+  {q:"Quelle est la formule moléculaire du glucose ?",e:"🍬",a:["C₆H₁₂O₆","C₁₂H₂₂O₁₁","C₂H₅OH","CH₄O"],d:3},
+  {q:"Quel compositeur est connu pour ses « Nocturnes » pour piano ?",e:"🎹",a:["Frédéric Chopin","Franz Liszt","Sergueï Rachmaninov","Claude Debussy"],d:3},
+  {q:"Quelle est la protéine responsable du transport de l'oxygène dans le sang ?",e:"🩸",a:["L'hémoglobine","L'albumine","La myoglobine","La fibrine"],d:3},
+  {q:"En quelle année a eu lieu la Révolution islamique en Iran ?",e:"🗓️",a:["1979","1973","1983","1989"],d:3},
+  {q:"Qui a composé « La Flûte enchantée » ?",       e:"🎼",a:["Mozart","Beethoven","Schubert","Verdi"],d:3},
+  {q:"Quelle est la définition du PIB ?",             e:"💹",a:["La valeur totale des biens et services produits dans un pays sur une année","Le revenu moyen par habitant","La somme des exportations","Le budget de l'État"],d:3},
+  {q:"En quelle année Einstein a-t-il publié sa théorie de la relativité restreinte ?",e:"⚛️",a:["1905","1915","1899","1920"],d:3},
+  {q:"Comment s'appelle la membrane qui entoure le cœur ?",e:"❤️",a:["Le péricarde","Le péritoine","La plèvre","L'épicarde"],d:3},
+  {q:"Quel est l'auteur de « Les Fleurs du Mal » ?", e:"📖",a:["Charles Baudelaire","Arthur Rimbaud","Paul Verlaine","Stéphane Mallarmé"],d:3},
+  /* d=4 */
+  {q:"Quel est le nombre de Fibonacci qui suit 55 ?",e:"🔢",a:["89","88","90","85"],d:4},
+  {q:"Qui a théorisé la psychanalyse ?",              e:"🛋️",a:["Sigmund Freud","Carl Gustav Jung","Alfred Adler","Wilhelm Reich"],d:4},
+  {q:"Quel est l'effet qui décrit le décalage de fréquence d'une onde lorsque la source se déplace ?",e:"🔊",a:["L'effet Doppler","L'effet photoélectrique","L'effet Compton","L'effet tunnel"],d:4},
+  {q:"Quel est le Nombre d'Avogadro (arrondi) ?",    e:"⚗️",a:["6,02 × 10²³","6,02 × 10³","6,02 × 10¹⁰","6,02 × 10³⁰"],d:4},
+  {q:"En quelle année a été signé le traité de Maastricht ?",e:"🇪🇺",a:["1992","1985","1999","1957"],d:4},
+  {q:"Comment s'appelle le processus par lequel une cellule se divise en deux cellules identiques ?",e:"🧬",a:["La mitose","La méiose","La cytokinèse","L'apoptose"],d:4},
+  {q:"Quel roman de Stendhal est considéré comme son chef-d'œuvre ?",e:"📚",a:["Le Rouge et le Noir","La Chartreuse de Parme","Lucien Leuwen","Armance"],d:4},
+  {q:"Quelle est la réfraction ? (définition correcte)",e:"🌈",a:["La déviation de la lumière en changeant de milieu","Le renvoi de la lumière sur une surface","La décomposition de la lumière","L'absorption de la lumière"],d:4},
+  {q:"Quel est le détroit qui sépare la Terre de Feu du continent antarctique ?",e:"🗺️",a:["Le passage de Drake","Le détroit de Magellan","Le détroit de Béring","Le canal de Panama"],d:4},
+  {q:"Quelle est la particule élémentaire qui compose les protons et les neutrons ?",e:"⚛️",a:["Le quark","Le lepton","Le boson","L'électron"],d:4},
+],
+
+/* ──────────────────── PARENTS ─────────────────────────────────── */
+parents:[
+  /* d=1 */
+  {q:"Qui a peint « La Persistance de la mémoire » (les montres molles) ?",e:"🎨",a:["Salvador Dalí","René Magritte","Max Ernst","Joan Miró"],d:1},
+  {q:"En quelle année s'est terminée la guerre d'Algérie ?",e:"🗓️",a:["1962","1958","1965","1960"],d:1},
+  {q:"Quel compositeur a écrit « Le Boléro » ?",     e:"🎼",a:["Maurice Ravel","Claude Debussy","Hector Berlioz","Saint-Saëns"],d:1},
+  {q:"En quelle année le Mur de Berlin a-t-il été construit ?",e:"🧱",a:["1961","1949","1955","1968"],d:1},
+  {q:"Quel est l'auteur de « Cent ans de solitude » ?",e:"📖",a:["Gabriel García Márquez","Pablo Neruda","Mario Vargas Llosa","Jorge Luis Borges"],d:1},
+  {q:"En quelle année a été créé le World Wide Web ?",e:"🌐",a:["1991","1985","1995","2000"],d:1},
+  {q:"Qui a réalisé le film « 2001, l'Odyssée de l'espace » ?",e:"🎬",a:["Stanley Kubrick","Steven Spielberg","Ridley Scott","Alfred Hitchcock"],d:1},
+  {q:"En quelle année la Tour Eiffel a-t-elle été construite ?",e:"🗼",a:["1889","1900","1875","1920"],d:1},
+  {q:"Quel est le symbole chimique du mercure ?",    e:"⚗️",a:["Hg","Me","Mc","Mr"],d:1},
+  {q:"Quel est l'auteur de « La Nausée » ?",         e:"📖",a:["Jean-Paul Sartre","Albert Camus","Simone de Beauvoir","Michel Houellebecq"],d:1},
+  /* d=2 */
+  {q:"Quel est l'auteur de « Le Deuxième Sexe » ?",  e:"📖",a:["Simone de Beauvoir","Simone Veil","Marguerite Yourcenar","Colette"],d:2},
+  {q:"En quelle année a été signé le traité de Maastricht ?",e:"🇪🇺",a:["1992","1985","1999","1957"],d:2},
+  {q:"Qui a réalisé « Apocalypse Now » ?",           e:"🎬",a:["Francis Ford Coppola","Martin Scorsese","Oliver Stone","Michael Cimino"],d:2},
+  {q:"Quel est le nom du président américain qui a démissionné après le Watergate ?",e:"🏛️",a:["Richard Nixon","Gerald Ford","Lyndon Johnson","Jimmy Carter"],d:2},
+  {q:"Quelle est la durée d'un mandat présidentiel en France ?",e:"🇫🇷",a:["5 ans","7 ans","4 ans","6 ans"],d:2},
+  {q:"Quel est l'auteur de « À la recherche du temps perdu » ?",e:"📚",a:["Marcel Proust","André Gide","Paul Valéry","Saint-John Perse"],d:2},
+  {q:"Quel est le premier président de la Ve République française ?",e:"👨‍💼",a:["Charles de Gaulle","René Coty","Vincent Auriol","Georges Pompidou"],d:2},
+  {q:"Quel est l'auteur de « L'Alchimiste » ?",      e:"📖",a:["Paulo Coelho","Gabriel García Márquez","Jorge Luis Borges","Umberto Eco"],d:2},
+  {q:"Quelle est la définition du PIB ?",             e:"💹",a:["La valeur totale des biens et services produits dans un pays sur une année","Le revenu moyen par habitant","La somme des exportations","Le budget de l'État"],d:2},
+  {q:"Quel philosophe a défini l'impératif catégorique ?",e:"🤔",a:["Emmanuel Kant","Friedrich Hegel","Arthur Schopenhauer","Friedrich Nietzsche"],d:2},
+  /* d=3 */
+  {q:"En quelle année a eu lieu la Révolution islamique en Iran ?",e:"🗓️",a:["1979","1973","1983","1989"],d:3},
+  {q:"Quel est l'effet qui décrit l'émission d'électrons par un métal éclairé ?",e:"⚡",a:["L'effet photoélectrique","L'effet Compton","L'effet Auger","L'effet tunnel"],d:3},
+  {q:"Quel est le Nombre d'Avogadro (arrondi) ?",    e:"⚗️",a:["6,02 × 10²³","6,02 × 10³","6,02 × 10¹⁰","6,02 × 10³⁰"],d:3},
+  {q:"Qui a théorisé le Big Bang (en premier) ?",    e:"🌌",a:["Georges Lemaître","Edwin Hubble","Albert Einstein","Fred Hoyle"],d:3},
+  {q:"En quelle année a été signée la Magna Carta ?",e:"📜",a:["1215","1066","1300","1189"],d:3},
+  {q:"Comment s'appelle la membrane qui entoure le cœur ?",e:"❤️",a:["Le péricarde","Le péritoine","La plèvre","L'épicarde"],d:3},
+  {q:"Quel est l'auteur de « Les Fleurs du Mal » ?", e:"📖",a:["Charles Baudelaire","Arthur Rimbaud","Paul Verlaine","Stéphane Mallarmé"],d:3},
+  {q:"Quelle est la bataille de 1214 qui a consolidé les Capétiens en France ?",e:"⚔️",a:["Bouvines","Poitiers","Hastings","Azincourt"],d:3},
+  {q:"Quel est le détroit qui sépare la Terre de Feu du continent antarctique ?",e:"🗺️",a:["Le passage de Drake","Le détroit de Magellan","Le détroit de Béring","Le canal de Panama"],d:3},
+  {q:"Quel compositeur est connu pour ses « Nocturnes » pour piano ?",e:"🎹",a:["Frédéric Chopin","Franz Liszt","Sergueï Rachmaninov","Claude Debussy"],d:3},
+  /* d=4 */
+  {q:"Quel est le nombre de Fibonacci qui suit 89 ?",e:"🔢",a:["144","133","145","128"],d:4},
+  {q:"Quelle est la particule élémentaire qui compose les protons et les neutrons ?",e:"⚛️",a:["Le quark","Le lepton","Le boson","L'électron"],d:4},
+  {q:"Quelle est la réaction chimique de la photosynthèse ? (produit principal)",e:"🌿",a:["Glucose et oxygène","CO₂ et eau","Éthanol et CO₂","ATP et NADH"],d:4},
+  {q:"Quelle est la définition correcte de l'entropie en thermodynamique ?",e:"🌡️",a:["Une mesure du désordre d'un système","La chaleur échangée","L'énergie interne","La variation de pression"],d:4},
+  {q:"En quelle année a été publiée la Déclaration universelle des droits de l'homme (ONU) ?",e:"📜",a:["1948","1945","1950","1944"],d:4},
+  {q:"Quel est le premier président élu de la République française (1848) ?",e:"👨‍💼",a:["Louis-Napoléon Bonaparte","Adolphe Thiers","Mac-Mahon","Lamartine"],d:4},
+  {q:"Comment s'appelle le processus naturel de désintégration d'un noyau atomique ?",e:"☢️",a:["La radioactivité","La fission","La fusion","L'ionisation"],d:4},
+  {q:"Quel est l'auteur de « Madame Bovary » ?",     e:"📚",a:["Gustave Flaubert","Victor Hugo","Stendhal","Émile Zola"],d:4},
+  {q:"Quel est l'effet quantique qui décrit la traversée d'une barrière de potentiel par une particule ?",e:"⚛️",a:["L'effet tunnel","L'effet Doppler","L'effet photoélectrique","L'effet Compton"],d:4},
+  {q:"Quel philosophe allemand a écrit « La Critique de la raison pure » ?",e:"🤔",a:["Emmanuel Kant","Friedrich Hegel","Arthur Schopenhauer","Gottfried Leibniz"],d:4},
+],
+};
+
+/* ══════════════════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════════════════ */
+let currentLevel    = null;   // Level object
+let playerName      = '';
+let gameQuestions   = [];     // 25 questions for current game
+let questionIndex   = 0;
+let score           = 0;
+let prizeUnlocked   = false;
+let prizeClaimed    = false;
+let answeredCorrect = false;
+
+/* ══════════════════════════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════════════════════════ */
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function buildGame(levelId){
+  const all = QUESTIONS[levelId];
+  const pools={1:[],2:[],3:[],4:[]};
+  all.forEach(q=>pools[q.d].push(q));
+  return[
+    ...shuffle(pools[1]).slice(0,6),
+    ...shuffle(pools[2]).slice(0,6),
+    ...shuffle(pools[3]).slice(0,6),
+    ...shuffle(pools[4]).slice(0,7),
+  ];
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function stars(score){
+  if(score>=22) return '⭐⭐⭐';
+  if(score>=15) return '⭐⭐';
+  if(score>=8)  return '⭐';
+  return '';
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   LEADERBOARD (localStorage)
+══════════════════════════════════════════════════════════════════ */
+const LB_KEY = 'noel2025_leaderboard';
+const TODAY  = new Date().toISOString().slice(0,10);
+
+function getLB(){
+  try{
+    const raw = localStorage.getItem(LB_KEY);
+    if(!raw) return {};
+    const data = JSON.parse(raw);
+    // reset if from a different day
+    if(data._date !== TODAY) return {};
+    return data;
+  }catch{return{};}
+}
+
+function saveLB(lb){ try{ lb._date=TODAY; localStorage.setItem(LB_KEY,JSON.stringify(lb)); }catch{} }
+
+function addToLB(levelId, name, score){
+  try{
+    const lb = getLB();
+    if(!lb[levelId]) lb[levelId]=[];
+    lb[levelId].push({name, score});
+    lb[levelId].sort((a,b)=>b.score-a.score);
+    lb[levelId]=lb[levelId].slice(0,3);
+    saveLB(lb);
+  }catch{}
+}
+
+function getTopForLevel(levelId){
+  const lb = getLB();
+  return lb[levelId]||[];
+}
+
+function rankForScore(levelId, score){
+  const top = getTopForLevel(levelId);
+  const pos = top.findIndex(e=>score>=e.score);
+  if(pos===-1) return null; // not in top 3
+  return pos+1;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   HOME
+══════════════════════════════════════════════════════════════════ */
+function buildHome(){
+  const grid = document.getElementById('level-grid');
+  grid.innerHTML = LEVELS.map(l=>`
+    <div class="level-card" onclick="selectLevel('${l.id}')">
+      <span class="ico">${l.emoji}</span>
+      <div class="info">
+        <div class="name">${l.label}</div>
+        <div class="age">${l.age}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectLevel(id){
+  currentLevel = LEVELS.find(l=>l.id===id);
+  document.getElementById('name-level-title').textContent = currentLevel.emoji+' '+currentLevel.label;
+  document.getElementById('name-input').value='';
+  renderPrevTop();
+  showScreen('name-screen');
+  setTimeout(()=>document.getElementById('name-input').focus(),300);
+}
+
+function goHome(){
+  showScreen('home');
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   NAME + TOP
+══════════════════════════════════════════════════════════════════ */
+function renderPrevTop(){
+  const top = getTopForLevel(currentLevel.id);
+  const el  = document.getElementById('prev-top');
+  if(!top.length){
+    el.innerHTML='<p style="text-align:center;color:var(--muted);font-style:italic">Aucun score pour le moment — sois le premier !</p>';
+    return;
+  }
+  const medals=['🥇','🥈','🥉'];
+  el.innerHTML='<h4>🏆 Classement actuel</h4>'+top.map((e,i)=>`
+    <div class="row"><span class="medal">${medals[i]}</span><span>${e.name}</span><span style="color:var(--gold);font-weight:700">${e.score}/25</span></div>
+  `).join('');
+}
+
+function startGame(){
+  const inp = document.getElementById('name-input');
+  playerName = inp.value.trim() || 'Joueur';
+  gameQuestions = buildGame(currentLevel.id);
+  questionIndex = 0;
+  score = 0;
+  prizeUnlocked = false;
+  prizeClaimed  = false;
+  renderQuestion();
+  showScreen('quiz');
+}
+
+/* handle Enter key on name input */
+document.getElementById('name-input').addEventListener('keydown',e=>{
+  if(e.key==='Enter') startGame();
+});
+
+/* ══════════════════════════════════════════════════════════════════
+   QUIZ
+══════════════════════════════════════════════════════════════════ */
+function renderQuestion(){
+  const q = gameQuestions[questionIndex];
+  const total = gameQuestions.length;
+
+  document.getElementById('q-num').textContent   = `Question ${questionIndex+1} / ${total}`;
+  document.getElementById('q-score').textContent = `Score : ${score}`;
+  document.getElementById('progress-fill').style.width = ((questionIndex/total)*100)+'%';
+
+  document.getElementById('q-emoji').textContent = q.e||'';
+  document.getElementById('q-emoji').style.display = q.e ? 'block' : 'none';
+  document.getElementById('q-text').textContent  = q.q;
+  document.getElementById('feedback-msg').textContent = '';
+  document.getElementById('btn-next').style.display   = 'none';
+  answeredCorrect = false;
+
+  // Shuffle answers — track where correct answer (q.a[0]) ends up
+  const shuffled = shuffle(q.a);
+  const correctText = q.a[0];
+
+  const grid = document.getElementById('answers-grid');
+  grid.innerHTML = shuffled.map((ans,i)=>`
+    <button class="ans-btn" data-text="${ans.replace(/"/g,'&quot;')}" data-correct="${ans===correctText}"
+      onclick="answer(this,'${ans===correctText}','${correctText.replace(/'/g,"\\'")}')">
+      ${ans}
+    </button>
+  `).join('');
+}
+
+function answer(btn, isCorrect, correctText){
+  // Disable all buttons
+  document.querySelectorAll('.ans-btn').forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.correct==='true') b.classList.add('correct');
+  });
+  if(isCorrect==='true'){
+    btn.classList.add('correct');
+    score++;
+    answeredCorrect=true;
+    document.getElementById('feedback-msg').style.color='var(--green)';
+    document.getElementById('feedback-msg').textContent='✓ Bravo !';
+  } else {
+    btn.classList.add('wrong');
+    document.getElementById('feedback-msg').style.color='var(--red)';
+    document.getElementById('feedback-msg').textContent=`✗ Réponse : ${correctText}`;
+  }
+  document.getElementById('q-score').textContent=`Score : ${score}`;
+  document.getElementById('btn-next').style.display='inline-block';
+}
+
+function nextQuestion(){
+  // Check prize unlock after answering
+  if(score>=currentLevel.threshold && !prizeUnlocked){
+    prizeUnlocked=true;
+    // show prize overlay after short delay
+    setTimeout(showPrizeOverlay, 150);
+    return;
+  }
+
+  questionIndex++;
+  if(questionIndex>=gameQuestions.length){
+    endGame();
+  } else {
+    renderQuestion();
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   PRIZE OVERLAY
+══════════════════════════════════════════════════════════════════ */
+function showPrizeOverlay(){
+  document.getElementById('prize-player-name').textContent =
+    `${playerName} — ${score} bonne${score>1?'s':''} réponse${score>1?'s':''} !`;
+  document.getElementById('prize-label-txt').textContent = PRIZE_LABEL;
+  document.getElementById('prize-overlay').classList.add('show');
+}
+
+function hidePrizeOverlay(){
+  document.getElementById('prize-overlay').classList.remove('show');
+}
+
+function claimPrize(){
+  prizeClaimed = true;
+  hidePrizeOverlay();
+  endGame();
+}
+
+function continueAfterPrize(){
+  hidePrizeOverlay();
+  questionIndex++;
+  if(questionIndex>=gameQuestions.length){
+    endGame();
+  } else {
+    renderQuestion();
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   END SCREEN
+══════════════════════════════════════════════════════════════════ */
+function endGame(){
+  // Update leaderboard
+  addToLB(currentLevel.id, playerName, score);
+  const rank = rankForScore(currentLevel.id, score);
+
+  document.getElementById('end-score').textContent = score;
+  document.getElementById('end-stars').textContent = stars(score);
+  document.getElementById('end-name').textContent  = playerName;
+
+  const prizeEl = document.getElementById('end-prize');
+  if(prizeUnlocked){
+    prizeEl.innerHTML=`<div class="prize-won">🎁 Cadeau débloqué ! ${PRIZE_LABEL}</div>`;
+  } else {
+    prizeEl.innerHTML=`<p class="no-prize">Pas encore le cadeau — seuil : ${currentLevel.threshold}/25. Bonne chance la prochaine fois !</p>`;
+  }
+
+  const rankEl = document.getElementById('end-rank');
+  if(rank){
+    const medals=['🥇','🥈','🥉'];
+    rankEl.innerHTML=`<p style="color:var(--gold);font-size:.95em;margin-top:8px">${medals[rank-1]} ${rank===1?'Nouveau record !':'Top '+rank+' du niveau !'}</p>`;
+  } else {
+    rankEl.innerHTML='';
+  }
+
+  showScreen('end');
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   LEADERBOARD SCREEN
+══════════════════════════════════════════════════════════════════ */
+function showLeaderboard(){
+  const lb = getLB();
+  const medals = ['🥇','🥈','🥉'];
+  const posClass = ['gold','silver','bronze'];
+
+  let html = '';
+  LEVELS.forEach(l=>{
+    const top = lb[l.id]||[];
+    html += `<div class="lb-section">
+      <h3>${l.emoji} ${l.label} <span style="font-size:.8em;color:#3a5068">· seuil ${l.threshold}/25</span></h3>`;
+    if(!top.length){
+      html += `<p class="lb-empty">Aucun score pour ce niveau</p>`;
+    } else {
+      top.forEach((e,i)=>{
+        html+=`<div class="lb-row">
+          <span class="pos ${posClass[i]}">${medals[i]}</span>
+          <span class="nm">${e.name}</span>
+          <span class="sc">${e.score}/25</span>
+        </div>`;
+      });
+    }
+    html += `</div>`;
+  });
+  document.getElementById('lb-content').innerHTML = html;
+  showScreen('leaderboard');
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   SNOWFLAKES
+══════════════════════════════════════════════════════════════════ */
+function spawnSnow(){
+  const container = document.getElementById('snow');
+  const flakes = ['❄','❅','❆','✦','✧','⋆'];
+  for(let i=0;i<22;i++){
+    const f = document.createElement('span');
+    f.className = 'flake';
+    f.textContent = flakes[Math.floor(Math.random()*flakes.length)];
+    f.style.left    = Math.random()*100+'%';
+    f.style.fontSize= (0.6+Math.random()*0.8)+'em';
+    f.style.opacity = (0.3+Math.random()*0.5);
+    f.style.animationDuration  = (6+Math.random()*10)+'s';
+    f.style.animationDelay     = (Math.random()*12)+'s';
+    container.appendChild(f);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════════════ */
+buildHome();
+spawnSnow();
+</script>
+</body>
+</html>
