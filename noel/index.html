@@ -161,7 +161,9 @@ body{
   gap:10px;margin-top:4px;
 }
 .feedback-msg{font-size:.9em;font-weight:600}
-.btn-next{padding:10px 24px;font-size:.9em}
+.btn-next{padding:10px 24px;font-size:.9em;position:relative;overflow:hidden}
+.btn-next.counting::after{content:'';position:absolute;bottom:0;left:0;height:3px;width:100%;background:rgba(255,255,255,.7);transform-origin:left;animation:drain 3s linear forwards}
+@keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 
 /* ── End screen ─────────────────────────────────────────────────────── */
 #end{justify-content:center;align-items:center;gap:16px}
@@ -740,6 +742,7 @@ let questionIndex   = 0;
 let score           = 0;
 
 let answeredCorrect = false;
+let autoNextTimer   = null;
 
 /* ══════════════════════════════════════════════════════════════════
    HELPERS
@@ -903,7 +906,10 @@ function renderQuestion(){
   document.getElementById('q-emoji').style.display = q.e ? 'block' : 'none';
   document.getElementById('q-text').textContent  = q.q;
   document.getElementById('feedback-msg').textContent = '';
-  document.getElementById('btn-next').style.display   = 'none';
+  const btnNext = document.getElementById('btn-next');
+  btnNext.style.display = 'none';
+  btnNext.classList.remove('counting');
+  clearTimeout(autoNextTimer);
   answeredCorrect = false;
 
   // Shuffle answers — track where correct answer (q.a[0]) ends up
@@ -940,9 +946,16 @@ function answer(btn, isCorrect, correctText){
   const btnNext = document.getElementById('btn-next');
   btnNext.textContent = isCorrect==='true' ? 'Suivant →' : 'Voir mon résultat →';
   btnNext.style.display='inline-block';
+
+  if(isCorrect==='true'){
+    btnNext.classList.add('counting');
+    autoNextTimer = setTimeout(handleNext, 3000);
+  }
 }
 
 function handleNext(){
+  clearTimeout(autoNextTimer);
+  document.getElementById('btn-next').classList.remove('counting');
   if(answeredCorrect) nextQuestion();
   else endGame();
 }
